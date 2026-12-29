@@ -104,7 +104,8 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 
 All cases above are tested on the PC with a stand-in for Google Drive (`tests/sync.test.js`, `tests/stress.test.js`).
 On the phone with the real Google Drive: sending, pictures, a change from another phone (written into Drive by a script), offline, joining, choosing with keep both, deleting.
-Not yet with the real Google Drive: a new phone or signing in again, two real phones, full storage.
+Signing out and in again on 2026-12-29: 1 note, 2 drawings and 3 pictures came back, all the same as before.
+Not yet with the real Google Drive: two real phones, full storage.
 
 Known limits: pictures no note uses any more stay in Drive; the version not chosen is deleted.
 
