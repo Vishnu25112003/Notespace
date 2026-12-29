@@ -10,8 +10,8 @@ import Loader from '../components/common/Loader.jsx';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 
 const MONO = "'JetBrains Mono', monospace";
-const KIND = { notes: 'NOTE', pages: 'PAGE', sections: 'SECTION', drawings: 'DRAWING' };
-const nameOf = c => (c.kind === 'drawings' ? 'Drawing' : c.title || 'Untitled');
+const KIND = { notes: 'NOTE', pages: 'PAGE', sections: 'SECTION', drawings: 'DRAWING', vault: 'VAULT' };
+const nameOf = c => (c.kind === 'drawings' ? 'Drawing' : c.kind === 'vault' ? 'An item in the Vault' : c.title || 'Untitled');
 const when = t => (t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase() : '');
 
 const Button = ({ primary, ...props }) => (
@@ -51,7 +51,7 @@ export function ConflictList() {
         ? <Hint>Nothing to choose. If a note is changed on two phones before they sync, it waits here for you.</Hint>
         : <Hint>These were changed on this phone and on another one. Everything else keeps syncing.</Hint>}
       {items.map(c => (
-        <button key={c.id} onClick={() => navigate(`/conflicts/${c.id}`)} style={{ ...row, cursor: 'pointer' }}>
+        <button key={c.id} onClick={() => navigate(c.kind === 'vault' ? '/vault' : `/conflicts/${c.id}`)} style={{ ...row, cursor: 'pointer' }}>
           <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{nameOf(c)}<Label>{KIND[c.kind]} · GOOGLE DRIVE {when(c.online.updatedAt)}</Label></span>
           <Label as="span" color="var(--accent)">CHOOSE →</Label>
         </button>

@@ -21,7 +21,7 @@ const SyncNow = ({ syncing }) => <BarButton onClick={() => sync()} disabled={syn
 export function OfflineBar() {
   const { problem, waiting, last, syncing, conflicts, notice } = useSyncState();
   const navigate = useNavigate();
-  const choosing = useLocation().pathname.startsWith('/conflicts');
+  const choosing = /^\/(conflicts|vault)/.test(useLocation().pathname);
   if (!problem && !notice && (!conflicts || choosing)) return null;
   return (
     <div role="status" className="offline-bar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 8, padding: '2px 8px', fontFamily: MONO, fontSize: 10, letterSpacing: '0.08em', color: 'var(--text-mid)', background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>

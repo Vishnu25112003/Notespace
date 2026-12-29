@@ -25,6 +25,9 @@
 
         </activity>
 
+        <!-- Clears a copied password, see VaultDevice.java -->
+        <receiver android:name=".VaultDevice$ClearClipboard" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

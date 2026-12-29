@@ -111,12 +111,22 @@ Known limits: pictures no note uses any more stay in Drive; the version not chos
 
 ## 6. Vault
 
-- [ ] Set up: master password, recovery key, fingerprint
-- [ ] Items, categories, favourites, generator, health page, trash
-- [ ] Encrypted backup and import
-- [ ] Encrypted items in Drive; no readable password in Drive or logs
-- [ ] Screenshots blocked, clipboard cleared, auto-lock
-- [ ] Security review
+Checked on the computer with a stand-in for Google Drive and the fingerprint:
+
+- [x] Set up: master password, recovery key, fingerprint
+- [x] Items, categories, favourites, generator, health page, trash
+- [x] Encrypted backup and import
+- [x] Encrypted items in Drive; no readable password in Drive or in the app's storage
+- [x] Changes from several phones: random runs, no password lost
+- [x] Focused security review by Claude of the Vault code (not a full audit, no outside expert)
+
+Still to check on the phone with the real Google Drive:
+
+- [ ] Every case below with the real fingerprint sensor
+- [ ] Screenshots blocked, clipboard cleared after 30 seconds, auto-lock
+- [ ] Update over the version already on the phone keeps the notes
+
+Known: leaving the app locks the Vault, and an item that is being typed and not saved yet is lost then.
 
 | Case | Must happen |
 |---|---|

@@ -12,7 +12,7 @@ const EVERY = 30_000; // how often to look for changes made elsewhere while the 
 const PAUSE = 4000; // after the last change made here, so typing is not sent letter by letter
 const RETRY = [5000, 15_000, 30_000, 60_000];
 const AT_ONCE = 6;
-const VERSION = /^(notes|sections|pages|drawings)\.([0-9a-f]+)\.([0-9a-f]+)$/;
+const VERSION = /^(notes|sections|pages|drawings|vault|vaultkeys)\.([0-9a-f]+)\.([0-9a-f]+)$/;
 
 let account = null;
 let checked = false; // Google confirmed that its sign-in belongs to `account`
@@ -116,7 +116,7 @@ async function run(owner) {
         for (const key of store.imagesIn(content.doc)) await fetchImage(key).catch(oneFile);
         const result = await store.receive(kind, id, rev, content, new Set(versions.get(id).map(v => v.rev)));
         if (result.changed) changed.push(id);
-        if (result.kept) set({ notice: `“${result.kept}” was changed on another phone, so it was not deleted` });
+        if (result.kept) set({ notice: `${result.kept} was changed on another phone, so it was not deleted` });
       } catch (e) { oneFile(e); }
     }
     if (changed.length >= 25) { announce(changed); changed = []; }
@@ -128,14 +128,18 @@ async function run(owner) {
   // Send what Drive does not have
   await store.resend([...known.values()].filter(r => r.rev && !versions.has(r.id)).map(r => r.id));
   const replaced = [];
-  for (const { id, dirty } of (await store.records()).values()) {
-    if (!dirty) continue;
+  const sending = new Map(); // a note and its drawing share a picture: it goes once
+  const sendImage = async key => {
+    const blob = !images.has(key) && await store.getImage(key);
+    if (blob) { await google(() => drive.add(key, blob)); images.set(key, true); }
+  };
+  await pool([...(await store.records()).values()].filter(r => r.dirty), async ({ id }) => {
     const next = await store.prepare(id);
-    if (!next) continue;
+    if (!next) return;
     try {
       for (const key of store.imagesIn(next.file.doc)) {
-        const blob = !images.has(key) && await store.getImage(key);
-        if (blob) { await google(() => drive.add(key, blob)); images.set(key, true); }
+        if (!sending.has(key)) sending.set(key, sendImage(key));
+        await sending.get(key);
       }
       const name = `${next.kind}.${id}.${next.rev}`;
       await google(() => drive.add(name, new Blob([JSON.stringify(next.file)], { type: 'application/json' })));
@@ -143,7 +147,7 @@ async function run(owner) {
       await recount();
       versions.set(id, [...(versions.get(id) || []), { rev: next.rev }]);
     } catch (e) { oneFile(e); }
-  }
+  });
 
   // Remove versions whose replacement is in Drive
   for (const { id, rev, ancestors, dirty } of (await store.records()).values()) {
@@ -155,6 +159,13 @@ async function run(owner) {
   // Pictures that were not there yet when their note arrived
   await pool([...images].filter(([, file]) => file !== true).map(([key]) => key), key => fetchImage(key).catch(oneFile));
   if (problem) throw problem;
+}
+
+// A whole sync that starts now, also when one was already running. Returns what is in the way, or null.
+export async function syncFresh() {
+  await running;
+  await sync();
+  return state.problem;
 }
 
 export function sync() {

@@ -4,7 +4,7 @@ import * as store from './store.js';
 import { announce, changedHere, startSync, stopSync } from './sync.js';
 import { shrinkPhoto } from './lib/files.js';
 
-export { clearNotice, signInAgain, sync, useSyncState } from './sync.js';
+export { clearNotice, signInAgain, sync, syncFresh, useSyncState } from './sync.js';
 
 export function openNotes(account) { store.openStore(account); startSync(account); }
 export const eraseNotes = account => { stopSync(); return store.closeStore({ erase: account }); };
@@ -43,6 +43,16 @@ export const deleteDrawing = id => changed(store.remove('drawings', id));
 
 export const { conflicts } = store;
 export const resolveConflict = async (id, ...choice) => { await changed(store.resolve(id, ...choice)); announce([id]); };
+
+// The Vault. Only encrypted documents pass here, see src/vault/crypto.js
+export const { newId } = store;
+export const getVault = async () => {
+  const [docs, keys, records] = await Promise.all([store.list('vault'), store.list('vaultkeys'), store.records()]);
+  return { docs: docs.map(d => ({ ...d, pending: !!records.get(d._id)?.dirty })), keys: keys.sort((a, b) => (a.createdAt + a._id < b.createdAt + b._id ? -1 : 1)) };
+};
+export const addToVault = (kind, doc) => changed(store.create(kind, doc));
+export const updateVault = (kind, id, data, from) => changed(store.update(kind, id, data, from));
+export const removeFromVault = (kind, id) => changed(store.remove(kind, id));
 
 export const search = store.search;
 export const addPhoto = async file => store.addImage(await shrinkPhoto(file));

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -12,6 +12,9 @@ import SectionWorkspace from './pages/SectionWorkspace.jsx';
 import PageEditor from './pages/PageEditor.jsx';
 import { ConflictList, ConflictView } from './pages/Conflicts.jsx';
 import { OfflineBar } from './components/common/SyncStatus.jsx';
+import Loader from './components/common/Loader.jsx';
+
+const VaultApp = lazy(() => import('./vault/VaultApp.jsx'));
 
 // A fresh editor for each note: leaving one saves it, and two notes can never mix
 function OnePerPath({ children }) {
@@ -31,6 +34,7 @@ function Screens() {
       <Route path="/sections/:sectionId" element={<SectionWorkspace />}>
         <Route path="pages/:pageId" element={<OnePerPath><PageEditor /></OnePerPath>} />
       </Route>
+      <Route path="/vault/*" element={<Suspense fallback={<Loader fullScreen />}><VaultApp /></Suspense>} />
       <Route path="/conflicts" element={<ConflictList />} />
       <Route path="/conflicts/:id" element={<OnePerPath><ConflictView /></OnePerPath>} />
       <Route path="*" element={<Navigate to="/" replace />} />

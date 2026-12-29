@@ -44,6 +44,17 @@ export async function phone({ online = false } = {}) {
       getToken: async () => { if (!on || localStorage.getItem('test_offline')) throw Object.assign(new Error('No internet'), { code: 'OFFLINE' }); return { token: 't' }; },
       forgetToken: async () => {},
     };
+    // The phone's fingerprint. `test_finger`: 'cancel', or 'changed' for new fingerprints in the phone's settings.
+    const refuse = (message, code) => { throw Object.assign(new Error(message), { code }); };
+    const touch = () => { const f = localStorage.getItem('test_finger'); if (f === 'cancel') refuse('Cancelled'); if (f === 'changed') refuse('The fingerprints on this phone have changed.', 'GONE'); };
+    window.testVaultDevice = {
+      seal: async ({ id, data }) => { touch(); localStorage.setItem('test_sealed', JSON.stringify([id, data])); },
+      open: async ({ id }) => { touch(); const [of, data] = JSON.parse(localStorage.getItem('test_sealed') || '[]'); if (of !== id) refuse('Not set up', 'GONE'); return { data }; },
+      forget: async () => localStorage.removeItem('test_sealed'),
+      hideScreen: async ({ on }) => { window.testHidden = on; },
+      copy: async ({ text }) => { window.testCopied = text; },
+      clearCopy: async () => { window.testCopied = ''; },
+    };
     const { fetch } = window;
     window.fetch = (url, options) => fetch(String(url).replace('https://www.googleapis.com', `${location.origin}/google`), options);
   }, online);

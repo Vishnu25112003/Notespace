@@ -1,6 +1,8 @@
 // The notes kept on this phone. Each Google account has its own database.
 //
-// Beside every note, page, section and drawing is a record in `sync`:
+// The Vault's documents arrive here already encrypted: `vault` has its items and categories, `vaultkeys` the locked key.
+//
+// Beside every document is a record in `sync`:
 //   rev        its version in Google Drive that this phone last had, null before the first one
 //   ancestors  the versions that one replaced, and those this phone tried to send without getting an answer
 //   dirty      1 while Drive does not have what is here; `base` is then what it was made from, the doc of version `baseRev`
@@ -10,13 +12,15 @@
 import { flattenTipTap } from './lib/flattenTipTap.js';
 import { combine, equal } from './lib/combine.js';
 
-const DOCS = ['notes', 'sections', 'pages', 'drawings'];
+const NOTES = ['notes', 'sections', 'pages', 'drawings'];
+const DOCS = [...NOTES, 'vault', 'vaultkeys'];
 const NEW = { notes: { title: 'Untitled', content: {} }, sections: { title: 'Untitled Section' }, pages: { title: 'Untitled Page', content: {}, parentId: null, order: 0 }, drawings: { pageId: null, sceneData: {}, exportUrl: null } };
 
 const nameOf = account => `notespace:${account}`;
 const ask = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const now = () => new Date().toISOString();
+export const newId = () => Math.floor(Date.now() / 1000).toString(16).padStart(8, '0') + [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
 const untracked = (kind, id) => ({ id, kind, rev: null, ancestors: [], dirty: 1, n: 1 });
 
 let opening = null;
@@ -24,25 +28,30 @@ let opening = null;
 export function openStore(account) {
   if (opening) return;
   opening = new Promise((resolve, reject) => {
-    const req = indexedDB.open(nameOf(account), 2);
+    const req = indexedDB.open(nameOf(account), 3);
     req.onupgradeneeded = ({ oldVersion }) => {
       const db = req.result;
-      const records = db.createObjectStore('sync', { keyPath: 'id' });
-      records.createIndex('dirty', 'dirty');
-      records.createIndex('choose', 'choose');
-      if (oldVersion === 1) { // from before syncing: Drive has none of it yet
-        db.deleteObjectStore('outbox');
-        for (const kind of DOCS) {
-          const all = req.transaction.objectStore(kind).getAllKeys();
-          all.onsuccess = () => all.result.forEach(id => records.put(untracked(kind, id)));
-        }
-        return;
+      if (!oldVersion) {
+        for (const kind of NOTES) db.createObjectStore(kind, { keyPath: '_id' });
+        req.transaction.objectStore('pages').createIndex('sectionId', 'sectionId');
+        req.transaction.objectStore('drawings').createIndex('pageId', 'pageId');
+        db.createObjectStore('meta');
+        db.createObjectStore('images', { keyPath: 'key' });
       }
-      for (const kind of DOCS) db.createObjectStore(kind, { keyPath: '_id' });
-      req.transaction.objectStore('pages').createIndex('sectionId', 'sectionId');
-      req.transaction.objectStore('drawings').createIndex('pageId', 'pageId');
-      db.createObjectStore('meta');
-      db.createObjectStore('images', { keyPath: 'key' });
+      if (oldVersion < 2) {
+        const records = db.createObjectStore('sync', { keyPath: 'id' });
+        records.createIndex('dirty', 'dirty');
+        records.createIndex('choose', 'choose');
+        if (oldVersion === 1) { // from before syncing: Drive has none of it yet
+          db.deleteObjectStore('outbox');
+          for (const kind of NOTES) {
+            const all = req.transaction.objectStore(kind).getAllKeys();
+            all.onsuccess = () => all.result.forEach(id => records.put(untracked(kind, id)));
+          }
+        }
+      }
+      db.createObjectStore('vault', { keyPath: '_id' });
+      db.createObjectStore('vaultkeys', { keyPath: '_id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -78,7 +87,6 @@ async function tx(names, mode, work) {
 
 // ── Reading ──
 
-const newId = () => Math.floor(Date.now() / 1000).toString(16).padStart(8, '0') + [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
 const lean = ({ content: _content, sceneData: _scene, ...rest }) => rest;
 
 export async function get(kind, id) {
@@ -132,7 +140,7 @@ async function touch(s, kind, id, before) {
 }
 
 export const create = (kind, data) => tx([kind, 'sync'], 'readwrite', async s => {
-  const _id = newId();
+  const _id = data._id || newId(); // what is encrypted is bound to its ID, so the Vault chooses that first
   const doc = withText({ ...NEW[kind], ...data, _id, createdAt: now(), updatedAt: now() });
   if (kind === 'pages') {
     const siblings = (await ask(s.pages.index('sectionId').getAll(doc.sectionId))).filter(p => p.parentId === doc.parentId);
@@ -273,7 +281,7 @@ export const receive = (kind, id, rev, file, listed) => tx([kind, 'sync'], 'read
     // Deleted here, changed there: the change is kept
     await take();
     if (!follows) await put({ ...clean(id, kind, rev, all, rec.n + 1), base: online, baseRev: rev, dirty: 1 });
-    return { changed: true, kept: online.title || 'Untitled' };
+    return { changed: true, kept: kind.startsWith('vault') ? 'A Vault item' : `“${online.title || 'Untitled'}”` };
   }
   if (!online) { await send(started); return {}; } // deleted there, changed here
 
@@ -341,6 +349,8 @@ export const prepare = id => tx([...DOCS, 'sync'], 'readwrite', async s => {
   const doc = strip(await ask(s[rec.kind].get(id)));
   if (!doc && !rec.deleted) return null;
   const file = rec.deleted ? { deleted: true, title: rec.title, ancestors } : { doc, base: strip(rec.base), baseRev: rec.baseRev, ancestors };
+  // The key as an old master password locks it must be gone from Drive once that password was changed
+  if (rec.kind === 'vaultkeys') delete file.base;
   await ask(s.sync.put({ ...rec, ancestors: [...ancestors, rev] }));
   return { id, kind: rec.kind, rev, n: rec.n, file };
 });

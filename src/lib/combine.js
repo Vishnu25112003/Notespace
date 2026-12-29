@@ -17,14 +17,16 @@ export function combine(base, mine, online) {
     const [b, m, o] = [base?.[k], mine[k], online[k]];
     const known = !!base && k in base;
     if (same(m, o)) continue;
-    if (sameText(m, o)) doc[k] = known && same(m, b) ? o : known && same(o, b) ? m : newest ? m : o;
+    // The Vault's locked keys: the one made last counts, also when its base is not known
+    if (m?.at && o?.at) doc[k] = (m.at === o.at ? JSON.stringify(m) > JSON.stringify(o) : m.at > o.at) ? m : o;
+    else if (sameText(m, o)) doc[k] = known && same(m, b) ? o : known && same(o, b) ? m : newest ? m : o;
     else if (known && sameText(m, b)) doc[k] = k === 'content' ? withPreviews(o, m, b) : o;
     else if (known && sameText(o, b)) doc[k] = k === 'content' ? withPreviews(m, o, b) : m;
     else if (k === 'content' && known) {
       const parts = mergeParts(...[b, m, o].map(v => v?.content || []));
       if (parts.every(p => p.pick)) doc[k] = { type: 'doc', content: parts.flatMap(p => p[p.pick]) };
       else { clash = true; doc[k] = m; }
-    } else if (['title', 'content', 'sceneData'].includes(k)) { clash = true; doc[k] = m; }
+    } else if (['title', 'content', 'sceneData', 'data'].includes(k)) { clash = true; doc[k] = m; }
     else doc[k] = newest ? m : o;
   }
   return { doc, clash };

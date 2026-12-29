@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppLock.class);
         registerPlugin(AppFiles.class);
         registerPlugin(GoogleDrive.class);
+        registerPlugin(VaultDevice.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

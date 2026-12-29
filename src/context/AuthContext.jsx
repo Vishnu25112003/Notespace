@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from 'react';
 import { drive, signIn as askGoogle } from '../google.js';
 import { eraseNotes, openNotes } from '../data.js';
 import { lockSignedIn } from '../lib/lock.js';
+import { forgetFingerprint } from '../vault/lib/device.js';
 
 const AuthContext = createContext(null);
 const ACCOUNT = 'ns_account'; // the Google address whose notes are on this phone
@@ -26,6 +27,7 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
+    await forgetFingerprint().catch(() => {}); // what it opens is erased next
     await eraseNotes(account);
     localStorage.removeItem(ACCOUNT);
     setAccount(null);

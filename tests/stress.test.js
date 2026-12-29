@@ -2,50 +2,10 @@
 // happens: no written word is lost, and in the end all phones and Google Drive have the same.
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { IDBFactory } from 'fake-indexeddb';
-import 'fake-indexeddb/auto';
 import { FakeDrive } from './fakeDrive.js';
+import { newPhone, random, stopPhones, useDrive } from './phones.js';
 
-// Every phone gets its own copy of the app's modules
-registerHooks({
-  resolve(name, context, next) {
-    const found = next(name, context);
-    const phone = context.parentURL?.match(/\?phone=.+$/)?.[0];
-    return phone && found.url.includes('/src/') ? { ...found, url: found.url + phone } : found;
-  },
-});
-console.warn = () => {}; // Capacitor's, about the second phone
-globalThis.window = globalThis;
-globalThis.document = { hidden: true, addEventListener() {} }; // nothing by itself, only the syncs asked for here
-globalThis.addEventListener ??= () => {};
-globalThis.dispatchEvent = () => true;
-globalThis.testGoogle = { getToken: async () => ({ token: 't' }), forgetToken: async () => {} };
-
-let drive;
-globalThis.fetch = async (url, options) => {
-  const request = new Request(url, options);
-  const answer = await drive.handle({ method: request.method, url, type: request.headers.get('content-type'), body: Buffer.from(await request.arrayBuffer()) });
-  if (answer === 'cut') throw new TypeError('Failed to fetch');
-  return new Response(answer.status === 204 ? null : answer.body, answer);
-};
-
-let made = 0;
-const started = [];
-afterEach(() => started.splice(0).forEach(stop => stop())); // their timers would keep the test running
-async function newPhone() {
-  const id = `?phone=${++made}`;
-  const store = await import(`../src/store.js${id}`);
-  const { startSync, stopSync, sync } = await import(`../src/sync.js${id}`);
-  globalThis.indexedDB = new IDBFactory();
-  store.openStore('ravi@example.com');
-  started.push(stopSync);
-  await startSync('ravi@example.com');
-  await sync();
-  return { store, sync };
-}
-
-const random = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+afterEach(stopPhones); // their timers would keep the test running
 const paragraph = text => ({ type: 'paragraph', content: [{ type: 'text', text }] });
 
 async function everything(phone) {
@@ -59,7 +19,7 @@ async function everything(phone) {
 async function scenario(seed, steps) {
   const rnd = random(seed);
   const pick = list => list[Math.floor(rnd() * list.length)];
-  drive = new FakeDrive();
+  const drive = useDrive(new FakeDrive());
   const phones = [await newPhone(), await newPhone(), await newPhone()];
   let trouble = 0.12;
   const disturb = () => { const r = rnd(); return r < trouble ? 'cut' : r < trouble * 1.3 ? { status: 500, reason: 'backendError' } : undefined; };
@@ -132,7 +92,7 @@ async function scenario(seed, steps) {
   assert.deepEqual([...words].filter(w => !all.includes(w)), [], `${label}: lost words`);
   const versions = drive.names().map(n => n.split('.')[1]);
   assert.equal(new Set(versions).size, versions.length, `${label}: old versions were left in Drive`);
-  started.splice(0).forEach(stop => stop());
+  stopPhones();
   return words.size;
 }
 
