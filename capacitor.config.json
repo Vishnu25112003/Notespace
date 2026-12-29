@@ -1,0 +1,6 @@
+{
+  "appId": "com.notespace.app",
+  "appName": "Notespace",
+  "webDir": "dist",
+  "loggingBehavior": "none"
+}

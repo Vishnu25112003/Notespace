@@ -1,0 +1,144 @@
+# Notespace for Android: plan and to-do
+
+A phone app that opens from the phone, works offline, and keeps each person's notes in their own Google Drive. No server, no MongoDB.
+
+Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on the phone · `[x]` done and checked · `[!]` waiting (reason beside it)
+
+## Decisions (29 December 2026)
+
+| Topic | Decision |
+|---|---|
+| Sign-in | Google, needed the first time and on a new phone |
+| Daily opening | Fingerprint, or the phone's own PIN. No authenticator app |
+| Normal notes | Come back with the Google account alone |
+| Vault | Also needs the master password (or recovery key). Neither is ever stored |
+| Storage | Phone first, then the app's hidden folder in the user's Google Drive |
+| Left out | Sharing, AI solve, website, Windows. Sharing a note = exporting a file |
+| Old data | Stays on the old website. The new app starts empty |
+
+## Rules
+
+1. An item is ticked only after it was tested. Tests never touch a real account's notes.
+2. The old project and its backup are not changed. Deleting anything there needs the owner's yes.
+3. The Android emulator is not used on this computer. Real tests run on the owner's phone.
+4. Pushing, publishing and store releases need the owner's yes.
+
+## 0. Backup
+
+- [x] Old code committed (`62fdabd`)
+- [x] Full copy in `~/Projects/Notes-app-backup-2026-12-29`, 758 files compared by checksum
+- [ ] Owner: copy that folder and `~/.config/notespace-signing` to a USB drive or another private place
+
+## 1. Google sign-in and Drive
+
+- [x] New project, test app builds, signed with the app's key
+- [x] Code for sign-in, renewing access, saving and reading a file
+- [x] Tests against a stand-in for Drive
+- [!] Google Cloud set up (owner)
+- [ ] On the phone: sign in, then Settings, Test Google Drive
+
+| Case | Must happen |
+|---|---|
+| Person cancels, or refuses Drive access | Clear message, can try again |
+| No internet at first sign-in | Says so, can try again |
+| Google access expired | Renewed without asking |
+| Person removed the app's access in Google | Asked to sign in again; notes on the phone stay |
+| Reinstall | Test note comes back |
+
+## 2. App lock
+
+- [ ] Fingerprint or phone PIN at opening; at once, 1, 5 or 15 minutes (built, can only be tested on the phone)
+- [ ] Setting to turn it on and off (built, same)
+
+| Case | Must happen |
+|---|---|
+| Airplane mode | Opens |
+| Cancelled or wrong finger | Stays locked, can try again or use the PIN |
+| Phone has no screen lock | App says so and opens without a lock |
+
+## 3. Notes on the phone
+
+- [~] Phone storage, with a waiting list of unsent changes
+- [~] Simple notes: list, create, open, rename, delete
+- [~] Sections: pages, sub-pages, move, reorder, rename, delete
+- [~] Editor, autosave, search, dark and light
+- [ ] Back button (built, can only be tested on the phone)
+
+| Case | Must happen |
+|---|---|
+| Type and close at once | Nothing is lost |
+| Open a note without changing it | Its date stays the same |
+| Delete a page with sub-pages | Asks first, then removes all of them |
+| Two Google accounts on one phone | Never see each other's notes |
+
+## 4. Images, drawing, export
+
+- [~] Images, kept on the phone. Camera and gallery: phone check open
+- [~] Drawing: create, edit, preview, delete
+- [~] Export PDF, DOC, Markdown, TXT. Open: the share sheet, and opening the new DOC format in Word
+
+| Case | Must happen |
+|---|---|
+| Offline | All of it works |
+| Large photo | Made smaller first |
+| No permission for the camera | Clear message, note stays as it was |
+
+## 5. Drive sync
+
+- [ ] Remove the "Test Google Drive" button
+- [ ] Send changes in order; fetch what changed elsewhere
+- [ ] Images and drawings
+- [ ] Deletions remembered, so other devices remove them too
+- [ ] Offline bar, waiting count, last sync, Sync now
+- [ ] Conflict screen: keep mine, keep online, keep both, part by part
+- [ ] Sign out: warns about unsent changes, then clears the phone
+
+| Case | Must happen |
+|---|---|
+| Internet cut in the middle | No loss, no duplicates |
+| Same note changed on two devices | Merged when safe, otherwise the person chooses |
+| Both send in the same second | Neither version is lost |
+| Deleted here, changed there | The change is kept |
+| Drive is full | Notes stay on the phone, clear message, tries again |
+| New phone or reinstall | Everything comes back |
+
+## 6. Vault
+
+- [ ] Set up: master password, recovery key, fingerprint
+- [ ] Items, categories, favourites, generator, health page, trash
+- [ ] Encrypted backup and import
+- [ ] Encrypted items in Drive; no readable password in Drive or logs
+- [ ] Screenshots blocked, clipboard cleared, auto-lock
+- [ ] Security review
+
+| Case | Must happen |
+|---|---|
+| Offline, or after a restart | Fingerprint opens it |
+| Fingerprints on the phone changed | Master password once, then set up again |
+| New phone | Google brings the locked Vault, master password opens it |
+| Master password forgotten | Recovery key sets a new one |
+| Both lost | Clear warning at set-up that nobody can recover it |
+
+## 7. Release
+
+- [ ] Every table above run again on the phone
+- [ ] Update over an older version keeps notes and unsent changes
+- [ ] Google sign-in opened to everyone, not only test users
+- [ ] Findings of the store guard reviewed with the owner
+- [ ] Signed app and short install guide
+
+## 8. Clean up (owner says yes again)
+
+- [ ] Backup folder copied somewhere outside this computer
+- [ ] Delete `~/Projects/Notes-app`
+
+## Later
+
+Windows version, sharing, AI solve.
+
+## Commands
+
+```
+npm test              builds the pages and runs every test in a browser on the PC
+sh build-apk.sh       builds the Android test app: output/Notespace.apk
+```
