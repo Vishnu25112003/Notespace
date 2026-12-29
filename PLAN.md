@@ -34,7 +34,7 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 - [x] New project, test app builds, signed with the app's key
 - [x] Code for sign-in, renewing access, saving and reading a file
 - [x] Tests against a stand-in for Drive
-- [!] Google Cloud set up (owner)
+- [x] Google Cloud set up: project `notespace-519206`, Drive API, test user, `drive.appdata` (non-sensitive), Android client
 - [ ] On the phone: sign in, then Settings, Test Google Drive
 
 | Case | Must happen |
