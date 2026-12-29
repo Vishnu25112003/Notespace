@@ -2,7 +2,7 @@
 import { after, before, beforeEach, afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -52,6 +52,7 @@ const stored = kind => page.evaluate(k => new Promise((resolve, reject) => {
   open.onerror = () => reject(open.error);
   open.onsuccess = () => { const all = open.result.transaction(k).objectStore(k).getAll(); all.onsuccess = () => { open.result.close(); resolve(all.result); }; };
 }), kind);
+const format = async name => { await button(name).click(); await page.waitForFunction(() => document.activeElement.matches('.tiptap')); };
 const newNote = async (title, text) => {
   await page.goto(`${home}/simple`);
   await button('NEW NOTE').click();
@@ -150,6 +151,12 @@ test('search finds words in titles and texts', async () => {
 
 test('a picture and a drawing are kept without internet and show after a restart', async () => {
   await newNote('Pictures', 'with a picture');
+  await format('B');
+  await page.keyboard.insertText(' bold € தமிழ் {x}');
+  await format('B');
+  await page.keyboard.press('Enter');
+  await format('List');
+  await page.keyboard.insertText('first point');
   await context.setOffline(true);
   await page.locator('input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
   await page.locator('.image-block-wrapper').waitFor();
@@ -174,7 +181,7 @@ test('a picture and a drawing are kept without internet and show after a restart
   await button('EXPORT').click();
   for (const [ext, check] of [
     ['md', t => assert.equal(t.match(/data:image\/png;base64,/g).length, 2)],
-    ['doc', t => { assert.equal(t.match(/Content-Type: image\/png/g).length, 2); assert.match(t, /^MIME-Version/); }],
+    ['doc', t => { assert.match(t, /^\{\\rtf1/); assert.equal(t.match(/\\pngblip/g).length, 2); if (process.env.KEEP_DOC) writeFileSync(process.env.KEEP_DOC, t, 'latin1'); }],
     ['txt', t => assert.match(t, /^Pictures\n\nwith a picture/)],
     ['pdf', t => { assert.match(t, /^%PDF/); assert.ok(t.length > 3000); }],
   ]) {

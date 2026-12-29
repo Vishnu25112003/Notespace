@@ -35,7 +35,7 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 - [x] Code for sign-in, renewing access, saving and reading a file
 - [x] Tests against a stand-in for Drive
 - [x] Google Cloud set up: project `notespace-519206`, Drive API, test user, `drive.appdata` (non-sensitive), Android client
-- [ ] On the phone: sign in, then Settings, Test Google Drive
+- [x] On the phone: sign in, then Settings, Test Google Drive
 
 | Case | Must happen |
 |---|---|
@@ -47,8 +47,8 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 
 ## 2. App lock
 
-- [ ] Fingerprint or phone PIN at opening; at once, 1, 5 or 15 minutes (built, can only be tested on the phone)
-- [ ] Setting to turn it on and off (built, same)
+- [ ] Fingerprint or phone PIN at opening; at once, 1, 5 or 15 minutes (on the phone: asks after a restart, fingerprint opens it; the waiting times are not tested)
+- [ ] Setting to turn it on and off (built, not tested on the phone)
 
 | Case | Must happen |
 |---|---|
@@ -62,7 +62,7 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 - [~] Simple notes: list, create, open, rename, delete
 - [~] Sections: pages, sub-pages, move, reorder, rename, delete
 - [~] Editor, autosave, search, dark and light
-- [ ] Back button (built, can only be tested on the phone)
+- [x] Back button
 
 | Case | Must happen |
 |---|---|
@@ -73,9 +73,9 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 
 ## 4. Images, drawing, export
 
-- [~] Images, kept on the phone. Camera and gallery: phone check open
-- [~] Drawing: create, edit, preview, delete
-- [~] Export PDF, DOC, Markdown, TXT. Open: the share sheet, and opening the new DOC format in Word
+- [~] Images, kept on the phone. On the phone the camera and gallery open; adding a real photo is not tested
+- [~] Drawing (by finger: phone check open): create, edit, preview, delete
+- [~] Export PDF, DOC, Markdown, TXT. On the phone all four reach the share sheet. DOC (RTF inside) opens in LibreOffice; Word itself not tested
 
 | Case | Must happen |
 |---|---|

@@ -8,6 +8,7 @@ import { ImageBlock } from '../components/editor/ImageBlock.js';
 import { blobToBase64, saveFile } from '../lib/files.js';
 import { DrawingBlock } from '../components/editor/DrawingBlock.js';
 import { getImage, imageUrl } from '../store.js';
+import { toRtf } from './rtf.js';
 
 const EXTENSIONS = [StarterKit, Underline, TextStyle, Color, ImageBlock, DrawingBlock];
 
@@ -35,17 +36,6 @@ export function noteToHTML(content) {
   return doc.body.innerHTML;
 }
 
-// The pictures are only on this phone, so the file has to carry them. `place(blob, index)` gives each its new address.
-async function movePictures(html, place) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  for (const [i, img] of [...doc.images].entries()) {
-    const blob = await getImage(img.getAttribute('src'));
-    if (blob) img.setAttribute('src', await place(blob, i));
-    else img.remove();
-  }
-  return doc;
-}
-
 export function noteToText(title, content) {
   const html = noteToHTML(content);
   const el = document.createElement('div');
@@ -58,10 +48,15 @@ export function noteToText(title, content) {
 }
 
 export async function noteToMarkdown(title, content) {
-  const doc = await movePictures(noteToHTML(content), async blob => `data:${blob.type};base64,${await blobToBase64(blob)}`);
-  const html = doc.body.innerHTML;
+  const { body } = new DOMParser().parseFromString(noteToHTML(content), 'text/html');
+  // The pictures are only on this phone, so the file has to carry them
+  await Promise.all([...body.querySelectorAll('img')].map(async img => {
+    const blob = await getImage(img.getAttribute('src'));
+    if (blob) img.src = `data:${blob.type};base64,${await blobToBase64(blob)}`;
+    else img.remove();
+  }));
   const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
-  const md = turndown.turndown(html);
+  const md = turndown.turndown(body.innerHTML);
   return `# ${title || 'Untitled'}\n\n${md}\n`;
 }
 
@@ -105,37 +100,26 @@ function buildDocument(rawTitle, content) {
 <body><h1 class="note-title">${title}</h1><hr class="title-rule">${noteToHTML(content)}</body></html>`;
 }
 
-// Word ignores % widths and needs both sides in pixels; an A4 page has room for about 600 x 900
-async function sizeImagesForWord(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  await Promise.all([...doc.images].map(async img => {
-    const width = 6 * (parseFloat(img.style.width) || 100);
-    const picture = new Image();
-    picture.src = imageUrl(img.getAttribute('src'));
-    try { await picture.decode(); } catch { return; } // can't be loaded: Word shows an empty frame anyway
-    const scale = Math.min(width / picture.naturalWidth, 900 / picture.naturalHeight);
-    img.width = Math.round(picture.naturalWidth * scale);
-    img.height = Math.round(picture.naturalHeight * scale);
-    img.style.width = '';
-  }));
-  return doc.documentElement.innerHTML;
+// An A4 page has room for about 600 x 900 pixels. RTF only knows PNG and JPEG.
+async function pictureForRtf(img) {
+  const blob = await getImage(img.getAttribute('src'));
+  if (!blob) return null;
+  const bitmap = await createImageBitmap(blob);
+  const { width, height } = bitmap;
+  const scale = Math.min(6 * (parseFloat(img.style.width) || 100) / width, 900 / height);
+  let file = blob;
+  if (!['image/png', 'image/jpeg'].includes(blob.type)) {
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    file = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+  return { type: file.type, bytes: new Uint8Array(await file.arrayBuffer()), width, height, shownWidth: Math.round(width * scale), shownHeight: Math.round(height * scale) };
 }
 
-// Word opens a web page saved as one file (MHTML) under the name .doc, with formatting and pictures
 export async function exportDoc(title, content) {
-  const pictures = [];
-  const sized = await sizeImagesForWord(buildDocument(title, content));
-  const doc = await movePictures(`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">${sized}</html>`, async (blob, i) => {
-    const address = `file:///C:/notespace/picture${i}`;
-    pictures.push({ type: blob.type, address, data: await blobToBase64(blob) });
-    return address;
-  });
-  const page = { type: 'text/html; charset="utf-8"', address: 'file:///C:/notespace/note.htm', data: await blobToBase64(new Blob([doc.documentElement.outerHTML])) };
-  const parts = [page, ...pictures].map(p => [
-    '------=_notespace', `Content-Type: ${p.type}`, 'Content-Transfer-Encoding: base64', `Content-Location: ${p.address}`, '', p.data.replace(/.{76}/g, '$&\r\n'), '',
-  ].join('\r\n'));
-  const file = ['MIME-Version: 1.0', 'Content-Type: multipart/related; type="text/html"; boundary="----=_notespace"', '', ...parts, '------=_notespace--', ''].join('\r\n');
-  return saveFile(new Blob([file], { type: 'application/msword' }), `${safeFilename(title)}.doc`);
+  const { body } = new DOMParser().parseFromString(noteToHTML(content), 'text/html');
+  const pictures = new Map(await Promise.all([...body.querySelectorAll('img')].map(async img => [img, await pictureForRtf(img)])));
+  return saveFile(new Blob([toRtf(title || 'Untitled', body, pictures)], { type: 'application/msword' }), `${safeFilename(title)}.doc`);
 }
 
 export async function exportPdf(title, content) {
