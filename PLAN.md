@@ -85,13 +85,13 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 
 ## 5. Drive sync
 
-- [ ] Remove the "Test Google Drive" button
-- [ ] Send changes in order; fetch what changed elsewhere
-- [ ] Images and drawings
-- [ ] Deletions remembered, so other devices remove them too
-- [ ] Offline bar, waiting count, last sync, Sync now
-- [ ] Conflict screen: keep mine, keep online, keep both, part by part
-- [ ] Sign out: warns about unsent changes, then clears the phone
+- [~] Remove the "Test Google Drive" button
+- [~] Send changes in order; fetch what changed elsewhere
+- [~] Images and drawings
+- [~] Deletions remembered, so other devices remove them too
+- [~] Offline bar, waiting count, last sync, Sync now
+- [~] Conflict screen: keep mine, keep online, keep both, part by part
+- [~] Sign out: warns about unsent changes, then clears the phone
 
 | Case | Must happen |
 |---|---|
@@ -101,6 +101,11 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 | Deleted here, changed there | The change is kept |
 | Drive is full | Notes stay on the phone, clear message, tries again |
 | New phone or reinstall | Everything comes back |
+
+All cases above are tested on the PC with a stand-in for Google Drive (`tests/sync.test.js`, `tests/stress.test.js`).
+Still to do: the same on the phone with the real Google Drive.
+
+Known limits: pictures no note uses any more stay in Drive; the version not chosen is deleted.
 
 ## 6. Vault
 

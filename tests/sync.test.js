@@ -175,6 +175,19 @@ test('a deletion reaches the other phone; one that was changed there meanwhile i
   }
 });
 
+test('deleted on a phone without internet, changed on the other one meanwhile: the change is kept', async () => {
+  const [a, b] = await twoPhones();
+  await offline(a);
+  await a.page.goto(`${a.home}/simple`);
+  await a.menu('Plan', 'Delete'); await a.button('CONFIRM').click();
+  await until(async () => !(await a.stored('notes')).length, 'Not deleted');
+  await edit(b, 'Plan', ' changed');
+  await synced(b); // the change is in Drive before the deletion
+  await offline(a, false);
+  await synced(a); await synced(b);
+  for (const p of [a, b]) assert.deepEqual(await texts(p), ['Plan: first second changed']);
+});
+
 test('the answer to an upload is lost: no second copy, nothing to choose', async () => {
   const a = await newPhone();
   let cuts = 0;
