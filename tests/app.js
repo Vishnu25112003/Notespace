@@ -1,0 +1,87 @@
+// Drives the built app in a browser: `npm test` builds it first. `phone()` is a phone of its own, with nothing on it yet.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const dist = fileURLToPath(new URL('../dist', import.meta.url));
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
+export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+export const until = async (check, what) => {
+  for (let i = 0; i < 100; i++) { if (await check()) return; await new Promise(r => setTimeout(r, 100)); }
+  assert.fail(what);
+};
+
+let server, browser, home;
+// `google(request)`: the stand-in for Google Drive
+export async function start(google) {
+  server = createServer(async (req, res) => {
+    if (req.url.startsWith('/google/')) {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const answer = await google({ method: req.method, url: req.url.slice(7), type: req.headers['content-type'], body: Buffer.concat(chunks) });
+      if (answer === 'cut') return req.socket.destroy();
+      return res.writeHead(answer.status, answer.headers).end(answer.body);
+    }
+    let file = join(dist, new URL(req.url, 'http://x').pathname);
+    if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
+    res.setHeader('Content-Type', TYPES[extname(file)] || 'application/octet-stream');
+    return res.end(readFileSync(file));
+  }).listen(0);
+  home = `http://localhost:${server.address().port}`;
+  browser = await chromium.launch();
+}
+export async function stop() { await browser?.close(); server.closeAllConnections(); server.close(); }
+
+// Without `online` Google can't be reached
+export async function phone({ online = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true });
+  await context.addInitScript(on => {
+    window.testGoogle = {
+      getToken: async () => { if (!on || localStorage.getItem('test_offline')) throw Object.assign(new Error('No internet'), { code: 'OFFLINE' }); return { token: 't' }; },
+      forgetToken: async () => {},
+    };
+    const { fetch } = window;
+    window.fetch = (url, options) => fetch(String(url).replace('https://www.googleapis.com', `${location.origin}/google`), options);
+  }, online);
+  const p = { context, home, errors: [] };
+  p.newPage = async () => {
+    p.page = await context.newPage();
+    p.page.setDefaultTimeout(10_000);
+    p.page.on('pageerror', e => p.errors.push(e.message));
+    // The drawing library also names its fonts on the internet, which the app may not fetch, and announces an old habit.
+    // Failed requests to Google are part of the tests.
+    p.page.on('console', m => { if (m.type() === 'error' && !/Loading the font 'https:\/\/esm\.sh\/|unload is not allowed|Failed to load resource/.test(m.text())) p.errors.push(m.text()); });
+    return p.page;
+  };
+  p.signInAs = async account => {
+    const page = await p.newPage();
+    await page.goto(home);
+    await page.evaluate(a => localStorage.setItem('ns_account', a), account);
+    await page.goto(home);
+    await page.getByText(account).waitFor();
+  };
+  p.button = name => p.page.getByRole('button', { name, exact: true });
+  p.stored = kind => p.page.evaluate(k => new Promise((resolve, reject) => {
+    const open = indexedDB.open(`notespace:${localStorage.getItem('ns_account')}`);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => { const all = open.result.transaction(k).objectStore(k).getAll(); all.onsuccess = () => { open.result.close(); resolve(all.result); }; };
+  }), kind);
+  p.type = async text => { await p.page.locator('.tiptap').click(); await p.page.keyboard.press('Control+End'); await p.page.keyboard.insertText(text); };
+  p.format = async name => { await p.button(name).click(); await p.page.waitForFunction(() => document.activeElement.matches('.tiptap')); };
+  p.newNote = async (title, text) => {
+    await p.page.goto(`${home}/simple`);
+    await p.button('NEW NOTE').click();
+    await p.page.getByPlaceholder('Title').fill(title);
+    if (text) await p.type(text);
+    await until(async () => (await p.stored('notes')).some(n => n.title === title && (!text || n.searchText.includes(text))), `${title} was not stored`);
+  };
+  p.menu = async (name, item) => {
+    await p.page.getByRole('button', { name: `Options for ${name}`, exact: true }).click();
+    await p.page.getByRole('menuitem', { name: item }).click();
+  };
+  return p;
+}

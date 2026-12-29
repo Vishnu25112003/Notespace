@@ -146,3 +146,6 @@ body { font-family: 'Space Grotesk', sans-serif; }
 .loader-dot { position: absolute; top: 0; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: loader-dot 1.2s ease-in-out infinite; }
 @keyframes loader-dot { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .loader-dot { animation-duration: 3s; } }
+
+/* The bar takes its height from the screen below it instead of making the page longer */
+#root .offline-bar + * { flex: 1 0 auto; min-height: 0; }

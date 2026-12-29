@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import SettingsModal from '../components/common/SettingsModal.jsx';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
-import { useWaiting } from '../data.js';
+import { SyncLine } from '../components/common/SyncStatus.jsx';
+import { useSyncState } from '../data.js';
 
 const GRID_BG = {
   backgroundColor: 'var(--bg)',
@@ -35,7 +36,7 @@ export default function HomeScreen() {
   const navigate = useNavigate();
   const { account, signOut } = useAuth();
   const [settings, setSettings] = useState(false);
-  const waiting = useWaiting();
+  const { waiting } = useSyncState();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   return (
@@ -129,6 +130,8 @@ export default function HomeScreen() {
           </button>
         </div>
       </div>
+
+      <SyncLine />
 
       {confirmSignOut && (
         <ConfirmDialog

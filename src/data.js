@@ -1,27 +1,27 @@
 // What the screens use to read and change notes. Everything is answered from the phone.
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
 import * as store from './store.js';
+import { announce, changedHere, startSync, stopSync } from './sync.js';
 import { shrinkPhoto } from './lib/files.js';
 
-let waiting = 0;
-const listeners = new Set();
-async function recount() {
-  waiting = await store.countWaiting().catch(() => 0);
-  listeners.forEach(l => l());
-}
-// How many changes are not in Google Drive yet
-export const useWaiting = () => useSyncExternalStore(l => { listeners.add(l); return () => listeners.delete(l); }, () => waiting);
+export { clearNotice, signInAgain, sync, useSyncState } from './sync.js';
 
-export function openNotes(account) { store.openStore(account); recount(); }
-export const eraseNotes = account => store.closeStore({ erase: account });
+export function openNotes(account) { store.openStore(account); startSync(account); }
+export const eraseNotes = account => { stopSync(); return store.closeStore({ erase: account }); };
 
-const changed = async result => { const done = await result; await recount(); return done; };
+const changed = async result => { const done = await result; changedHere(); return done; };
+// Stored together with something newer from a sync: the editor has to show that too
+const updated = async (id, data, result) => {
+  const doc = await changed(result);
+  if (Object.keys(data).some(k => JSON.stringify(doc[k]) !== JSON.stringify(data[k]))) setTimeout(() => announce([id]));
+  return doc;
+};
 
 export const getNotes = () => store.list('notes');
 export const getNote = id => store.get('notes', id);
 export const createNote = data => changed(store.create('notes', data));
 // `from`: the version the editor was showing, to notice changes made elsewhere
-export const updateNote = (id, data, from) => changed(store.update('notes', id, data, from));
+export const updateNote = (id, data, from) => updated(id, data, store.update('notes', id, data, from));
 export const deleteNote = id => changed(store.remove('notes', id));
 
 export const getSections = () => store.list('sections');
@@ -33,13 +33,16 @@ export const reorderSectionPages = (id, data) => changed(store.reorder(id, data)
 
 export const getPage = id => store.get('pages', id);
 export const createPage = data => changed(store.create('pages', data));
-export const updatePage = (id, data, from) => changed(store.update('pages', id, data, from));
+export const updatePage = (id, data, from) => updated(id, data, store.update('pages', id, data, from));
 export const deletePage = id => changed(store.remove('pages', id));
 
 export const getDrawing = id => store.get('drawings', id);
 export const createDrawing = data => changed(store.create('drawings', data));
-export const updateDrawing = (id, data, from) => changed(store.update('drawings', id, data, from));
+export const updateDrawing = (id, data, from) => updated(id, data, store.update('drawings', id, data, from));
 export const deleteDrawing = id => changed(store.remove('drawings', id));
+
+export const { conflicts } = store;
+export const resolveConflict = async (id, ...choice) => { await changed(store.resolve(id, ...choice)); announce([id]); };
 
 export const search = store.search;
 export const addPhoto = async file => store.addImage(await shrinkPhoto(file));

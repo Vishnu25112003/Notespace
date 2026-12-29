@@ -1,72 +1,24 @@
-// Drives the built app in a browser: `npm test` builds it first. Every test starts with an empty phone.
+// One phone without internet
 import { after, before, beforeEach, afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { PNG, phone, start, stop, until } from './app.js';
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url));
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
-let server, home, browser, context, page, errors;
+let p, page, home;
+before(() => start());
+after(stop);
+beforeEach(async () => { p = await phone(); home = p.home; await signInAs('ravi@example.com'); });
+afterEach(async () => { await p.context.close(); assert.deepEqual(p.errors, []); });
 
-before(async () => {
-  server = createServer((req, res) => {
-    let file = join(dist, new URL(req.url, 'http://x').pathname);
-    if (!existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html');
-    res.setHeader('Content-Type', TYPES[extname(file)] || 'application/octet-stream');
-    res.end(readFileSync(file));
-  }).listen(0);
-  home = `http://localhost:${server.address().port}`;
-  browser = await chromium.launch();
-});
-after(async () => { await browser?.close(); server.close(); });
-
-beforeEach(async () => {
-  context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true });
-  await signInAs('ravi@example.com');
-});
-afterEach(async () => { await context.close(); assert.deepEqual(errors, []); });
-
-async function signInAs(account) {
-  page = await context.newPage();
-  page.setDefaultTimeout(10_000);
-  errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  // The drawing library also names its fonts on the internet, which the app may not fetch, and announces an old habit
-  page.on('console', m => { if (m.type() === 'error' && !/Loading the font 'https:\/\/esm\.sh\/|unload is not allowed/.test(m.text())) errors.push(m.text()); });
-  await page.goto(home);
-  await page.evaluate(a => localStorage.setItem('ns_account', a), account);
-  await page.goto(home);
-  await page.getByText(account).waitFor();
-}
-const button = name => page.getByRole('button', { name, exact: true });
-const until = async (check, what) => {
-  for (let i = 0; i < 80; i++) { if (await check()) return; await new Promise(r => setTimeout(r, 100)); }
-  assert.fail(what);
-};
-const type = async text => { await page.locator('.tiptap').click(); await page.keyboard.press('Control+End'); await page.keyboard.insertText(text); };
-const stored = kind => page.evaluate(k => new Promise((resolve, reject) => {
-  const open = indexedDB.open(`notespace:${localStorage.getItem('ns_account')}`);
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => { const all = open.result.transaction(k).objectStore(k).getAll(); all.onsuccess = () => { open.result.close(); resolve(all.result); }; };
-}), kind);
-const format = async name => { await button(name).click(); await page.waitForFunction(() => document.activeElement.matches('.tiptap')); };
-const newNote = async (title, text) => {
-  await page.goto(`${home}/simple`);
-  await button('NEW NOTE').click();
-  await page.getByPlaceholder('Title').fill(title);
-  if (text) await type(text);
-  await until(async () => (await stored('notes')).some(n => n.title === title && (!text || n.searchText.includes(text))), `${title} was not stored`);
-};
-const menu = async (name, item) => {
-  await page.getByRole('button', { name: `Options for ${name}`, exact: true }).click();
-  await page.getByRole('menuitem', { name: item }).click();
-};
+const signInAs = async account => { await p.signInAs(account); page = p.page; };
+const button = name => p.button(name);
+const stored = kind => p.stored(kind);
+const type = text => p.type(text);
+const format = name => p.format(name);
+const newNote = (...a) => p.newNote(...a);
+const menu = (...a) => p.menu(...a);
 const openList = async () => { if (!await page.locator('[draggable]').count()) await button('Show sidebar').click(); };
 const pageNames = async () => (await page.locator('[draggable]').allInnerTexts()).map(t => t.trim());
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 test('without an account only the sign-in shows', async () => {
   await page.evaluate(() => localStorage.clear());
@@ -82,7 +34,7 @@ test('a note survives leaving at once and a restart, and opening it keeps its da
   await page.getByText('Shopping').waitFor();
   await until(async () => (await stored('notes'))[0].searchText === 'milk and bread', 'The last words were lost');
   await page.close();
-  page = await context.newPage();
+  page = await p.newPage();
   await page.goto(`${home}/simple`);
   const { updatedAt } = (await stored('notes'))[0];
   await page.getByText('Shopping').click();
@@ -157,10 +109,10 @@ test('a picture and a drawing are kept without internet and show after a restart
   await page.keyboard.press('Enter');
   await format('List');
   await page.keyboard.insertText('first point');
-  await context.setOffline(true);
+  await p.context.setOffline(true);
   await page.locator('input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
   await page.locator('.image-block-wrapper').waitFor();
-  await context.setOffline(false); // the app's own files come from this test's server
+  await p.context.setOffline(false); // the app's own files come from this test's server
   await button('Draw').click();
   await page.locator('.excalidraw canvas.interactive').waitFor({ timeout: 20_000 });
   assert.equal(await page.getByText('SOLVE').count(), 0);

@@ -10,6 +10,8 @@ import SimpleEditor from './pages/SimpleEditor.jsx';
 import SectionList from './pages/SectionList.jsx';
 import SectionWorkspace from './pages/SectionWorkspace.jsx';
 import PageEditor from './pages/PageEditor.jsx';
+import { ConflictList, ConflictView } from './pages/Conflicts.jsx';
+import { OfflineBar } from './components/common/SyncStatus.jsx';
 
 // A fresh editor for each note: leaving one saves it, and two notes can never mix
 function OnePerPath({ children }) {
@@ -19,7 +21,8 @@ function OnePerPath({ children }) {
 function Screens() {
   const { account } = useAuth();
   if (!account) return <SignIn />;
-  return (
+  return (<>
+    <OfflineBar />
     <Routes>
       <Route path="/" element={<HomeScreen />} />
       <Route path="/simple" element={<SimpleList />} />
@@ -28,9 +31,11 @@ function Screens() {
       <Route path="/sections/:sectionId" element={<SectionWorkspace />}>
         <Route path="pages/:pageId" element={<OnePerPath><PageEditor /></OnePerPath>} />
       </Route>
+      <Route path="/conflicts" element={<ConflictList />} />
+      <Route path="/conflicts/:id" element={<OnePerPath><ConflictView /></OnePerPath>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-  );
+  </>);
 }
 
 export default function App() {
