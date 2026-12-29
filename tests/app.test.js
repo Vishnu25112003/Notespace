@@ -43,6 +43,22 @@ test('a note survives leaving at once and a restart, and opening it keeps its da
   assert.equal((await stored('notes'))[0].updatedAt, updatedAt);
 });
 
+test('typing a title replaces the one a new note or page starts with', async () => {
+  await page.goto(`${home}/simple`);
+  await button('NEW NOTE').click();
+  await page.getByPlaceholder('Title').click();
+  await page.keyboard.insertText('Mine');
+  await until(async () => (await stored('notes'))[0]?.title === 'Mine', 'The note has another title');
+  await page.goto(`${home}/sections`);
+  await button('NEW SECTION').first().click();
+  await page.locator('input').last().fill('Book');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'NEW PAGE' }).first().click();
+  await page.getByPlaceholder('Page title').click();
+  await page.keyboard.insertText('Chapter');
+  await until(async () => (await stored('pages'))[0]?.title === 'Chapter', 'The page has another title');
+});
+
 test('renaming keeps the text; deleting asks first', async () => {
   await newNote('Old name', 'the text');
   await page.goto(`${home}/simple`);

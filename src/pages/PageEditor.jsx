@@ -147,6 +147,7 @@ export default function PageEditor() {
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder="Page title"
+          onClick={e => { if (e.target.value === 'Untitled Page') e.target.select(); }} // so that typing replaces it
           className="page-editor-title"
           style={{
             fontFamily: "'Space Grotesk', sans-serif",

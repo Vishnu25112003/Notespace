@@ -119,6 +119,7 @@ export default function SimpleEditor() {
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder="Title"
+          onClick={e => { if (e.target.value === 'Untitled') e.target.select(); }} // so that typing replaces it
           className="simple-editor-title"
           style={{
             fontFamily: "'Space Grotesk', sans-serif",
