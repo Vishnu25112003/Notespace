@@ -233,3 +233,18 @@ test('dark and light are remembered, and nothing is wider than a small phone', a
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} is too wide`);
   }
 });
+
+test('adding to a reopened note that starts with a picture keeps that picture', async () => {
+  await newNote('Starts with a picture');
+  const add = () => page.locator('input[type=file]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG });
+  await add();
+  await until(async () => JSON.stringify((await stored('notes'))[0].content).includes('image:'), 'The picture was not stored');
+  await page.reload();
+  await page.locator('.image-block-wrapper').waitFor();
+  await add();
+  await until(async () => await page.locator('.image-block-wrapper').count() === 2, 'The first picture was replaced');
+  await page.locator('.image-block-wrapper img').first().click();
+  await add();
+  await until(async () => await page.locator('.image-block-wrapper').count() === 3, 'The tapped picture was replaced');
+  await until(async () => JSON.stringify((await stored('notes'))[0].content).match(/image:/g).length === 3, 'Not all pictures were stored');
+});

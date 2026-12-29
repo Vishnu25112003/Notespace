@@ -40,8 +40,11 @@ export default function EditorToolbar({ editor, pageId, onOpenDrawing, allowDraw
     </button>
   );
 
-  // The cursor goes below the new block; staying on it, the next picture, drawing or letter would replace it
-  const insertBlock = block => editor.chain().focus().insertContent(block).createParagraphNear().run();
+  // Below a selected picture, not in its place. The cursor then goes below the new block, for the same reason.
+  const insertBlock = block => {
+    const { from, to, node } = editor.state.selection;
+    editor.chain().focus().insertContentAt({ from: node ? to : from, to }, block).createParagraphNear().run();
+  };
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];

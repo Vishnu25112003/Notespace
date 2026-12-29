@@ -29,6 +29,8 @@ export default function Editor({ content, onChange, pageId, onOpenDrawing, place
     ],
     content: content || '',
     editable,
+    // Not at the start: a picture there would be selected, and the next picture, drawing or letter would replace it
+    onCreate: ({ editor }) => editor.commands.setTextSelection(editor.state.doc.content.size),
     onUpdate: ({ editor, transaction }) => {
       // Opening or clicking into a note also fires this, when the editor only tidies the document
       if (transaction.docChanged) onChange && onChange(editor.getJSON());

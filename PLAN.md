@@ -74,7 +74,7 @@ Marks: `[ ]` to do · `[~]` built and tested in a browser on the PC, not yet on 
 ## 4. Images, drawing, export
 
 - [~] Images, kept on the phone. On the phone the camera and gallery open; adding a real photo is not tested
-- [~] Drawing (by finger: phone check open): create, edit, preview, delete
+- [x] Drawing, also on the phone: create, edit, preview, delete
 - [~] Export PDF, DOC, Markdown, TXT. On the phone all four reach the share sheet. DOC (RTF inside) opens in LibreOffice; Word itself not tested
 
 | Case | Must happen |
