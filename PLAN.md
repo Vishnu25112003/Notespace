@@ -201,6 +201,6 @@ Windows version, sharing, AI solve.
 
 ```
 npm test              builds the pages and runs every test in a browser on the PC
-sh build-apk.sh       builds the Android test app: output/Notespace.apk
-sh update-apk.sh      the same, but only if something changed since the last APK; runs by itself after every commit
+sh build-apk.sh       builds the Android test app: Notespace.apk
+sh update-apk.sh      the same, but only if something changed since the last APK; runs by itself in every commit, and the new APK goes into it
 ```
