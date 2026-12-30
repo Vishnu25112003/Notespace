@@ -122,9 +122,12 @@ Checked on the computer with a stand-in for Google Drive and the fingerprint:
 
 Still to check on the phone with the real Google Drive:
 
-- [ ] Every case below with the real fingerprint sensor
-- [ ] Screenshots blocked, clipboard cleared after 30 seconds, auto-lock
-- [ ] Update over the version already on the phone keeps the notes
+- [x] Set-up, and the Vault asks for the fingerprint after leaving the app (30 December)
+- [x] Drive holds the item and the keys only in locked form
+- [x] Screenshots blocked, copied password cleared, Vault locks when the app is left, wrong master password refused
+- [ ] Copied password cleared while another app is in front; lock after the idle time
+- [ ] Every case below on the phone
+- [ ] Update over the version already on the phone keeps the notes: 1 note, 1 drawing, 3 pictures are there; owner to confirm
 
 Known: leaving the app locks the Vault, and an item that is being typed and not saved yet is lost then.
 
@@ -142,7 +145,8 @@ Known: leaving the app locks the Vault, and an item that is being typed and not 
 - [ ] Update over an older version keeps notes and unsent changes
 - [ ] Google sign-in opened to everyone, not only test users
 - [ ] Findings of the store guard reviewed with the owner
-- [ ] Signed app and short install guide
+- [ ] Privacy policy: draft in PRIVACY.md, needs a contact address
+- [ ] Signed release app (the store guard stops the build until the owner decides); install guide is in INSTALL.md
 
 ## 8. Clean up (owner says yes again)
 
