@@ -33,9 +33,6 @@
   --error-border: rgba(236,93,138,.2);
   --success-bg: rgba(91,227,160,.08);
   --success-border: rgba(91,227,160,.2);
-  --vault: #f2c14e;
-  --vault-tint: rgba(242,193,78,.08);
-  --vault-line: rgba(242,193,78,.4);
 }
 
 [data-theme="light"] {
@@ -71,9 +68,6 @@
   --error-border: rgba(196,32,88,.2);
   --success-bg: rgba(26,158,110,.08);
   --success-border: rgba(26,158,110,.2);
-  --vault: #8a5a00;
-  --vault-tint: rgba(138,90,0,.06);
-  --vault-line: rgba(138,90,0,.35);
 }
 
 * { box-sizing: border-box; }
@@ -150,24 +144,24 @@ body { font-family: 'Space Grotesk', sans-serif; }
 /* The bar takes its height from the screen below it instead of making the page longer */
 #root .offline-bar + * { flex: 1 0 auto; min-height: 0; }
 
-/* The Vault has its own amber colour, so it is always clear where you are */
+/* The Vault uses the same accent as the rest of Notespace */
 :root, [data-theme="dark"] {
-  --vault: #f2c14e;
-  --vault-strong: #ffd36b;
-  --vault-fg: #1b1404;
-  --vault-tint: rgba(242,193,78,.10);
-  --vault-line: rgba(242,193,78,.32);
+  --vault: var(--accent);
+  --vault-strong: #9488ff;
+  --vault-fg: var(--accent-fg);
+  --vault-tint: rgba(124,108,255,.10);
+  --vault-line: rgba(124,108,255,.4);
   --v-surface-1: #121216;
   --v-surface-2: #18181e;
   --v-surface-3: #202028;
   --v-danger-tint: rgba(236,93,138,.10);
 }
 [data-theme="light"] {
-  --vault: #8a5a00;
-  --vault-strong: #6d4700;
-  --vault-fg: #ffffff;
-  --vault-tint: rgba(138,90,0,.08);
-  --vault-line: rgba(138,90,0,.28);
+  --vault: var(--accent);
+  --vault-strong: var(--accent-2);
+  --vault-fg: var(--accent-fg);
+  --vault-tint: rgba(124,108,255,.10);
+  --vault-line: rgba(124,108,255,.4);
   --v-surface-1: #ffffff;
   --v-surface-2: #f0f0f5;
   --v-surface-3: #e6e6ee;

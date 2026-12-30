@@ -1,5 +1,4 @@
-/* Vault: the same ground, ink and type as Notespace, with its own amber mode colour so you always know
-   you are inside the encrypted space. Mono is used only for secrets, keys and codes. */
+/* Vault: the same ground, ink, type and accent as Notespace. Mono is used only for secrets, keys and codes. */
 
 .vault { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text-body); }
 .vault ::selection { background: var(--vault); color: var(--vault-fg); }
@@ -7,7 +6,7 @@
 .vault input, .vault textarea, .vault select { caret-color: var(--vault); }
 .vault .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-ligatures: none; }
 .vault .tnum { font-variant-numeric: tabular-nums; }
-.vault-strip { height: 3px; background: var(--vault); flex: none; }
+.vault-strip { height: 3px; background: linear-gradient(90deg,var(--accent),var(--accent-2) 55%,transparent); flex: none; }
 
 /* ── Top bar ─────────────────────────────────────────── */
 .v-top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border-faint); }
@@ -172,7 +171,7 @@
 .v-status.warn { color: var(--warning); }
 .v-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--v-surface-3); color: var(--text-muted); }
 .v-badge.bad { background: var(--v-danger-tint); color: var(--error); }
-.v-badge.warn { background: var(--vault-tint); color: var(--vault); }
+.v-badge.warn { color: var(--warning); }
 
 .v-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) { .v-grid-2 { grid-template-columns: 1fr; } .v-main { padding: 16px; } .v-top-row { padding: 8px 12px; } .v-tabs { padding: 0 6px; } }

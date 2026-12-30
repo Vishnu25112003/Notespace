@@ -13,6 +13,12 @@ const GRID_BG = {
   backgroundSize: '30px 30px',
 };
 
+const NoteIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>
+  </svg>
+);
+
 const BoltIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
@@ -45,8 +51,61 @@ const ArrowIcon = () => (
   </svg>
 );
 
-export default function HomeScreen() {
+// One place to go to, over the whole width
+function Card({ to, icon, name, text, action = 'ENTER' }) {
   const navigate = useNavigate();
+  return (
+    <button
+      onClick={() => navigate(to)}
+      className="text-left flex items-center w-full"
+      style={{
+        gap: 16,
+        border: '1px solid var(--border)',
+        borderRadius: 8,
+        padding: 18,
+        background: 'var(--card-subtle)',
+        cursor: 'pointer',
+        transition: 'border-color 0.15s, background 0.15s',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,108,255,.5)'; e.currentTarget.style.background = 'rgba(124,108,255,.06)'; }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
+    >
+      <span style={{ color: 'var(--accent)', flexShrink: 0 }}>{icon}</span>
+      <span style={{ flex: 1, minWidth: 0, fontFamily: "'Space Grotesk', sans-serif" }}>
+        <span style={{ display: 'block', fontSize: 17, fontWeight: 600, color: 'var(--text-2)' }}>{name}</span>
+        <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-dim)', marginTop: 4, lineHeight: 1.45 }}>{text}</span>
+      </span>
+      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+        {action} <ArrowIcon />
+      </span>
+    </button>
+  );
+}
+
+// The two kinds of notes
+export function NotesScreen() {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen flex flex-col" style={GRID_BG}>
+      <div style={{ height: 3, background: 'linear-gradient(90deg,var(--accent),var(--accent-2) 55%,transparent)' }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid var(--border-faint)' }}>
+        <button onClick={() => navigate('/')} style={{ minHeight: 40, paddingRight: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: '0.08em', color: 'var(--text-dim)', background: 'none', border: 'none', cursor: 'pointer' }}>
+          <span aria-hidden="true">←</span> HOME
+        </button>
+        <ThemeToggle />
+      </div>
+      <main className="flex-1 w-full max-w-xl mx-auto px-6 py-8">
+        <h1 style={{ margin: '0 0 24px', fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text)' }}>Notes</h1>
+        <div className="flex flex-col gap-3">
+          <Card to="/simple" icon={<BoltIcon />} name="Simple Mode" text="Quick notes. Fast jot-down & store." />
+          <Card to="/sections" icon={<LayersIcon />} name="Section Mode" text="Nested pages, rich blocks, drawings." />
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function HomeScreen() {
   const { account, signOut } = useAuth();
   const [settings, setSettings] = useState(false);
   const { waiting } = useSyncState();
@@ -80,117 +139,15 @@ export default function HomeScreen() {
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
         <div
-          style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: '0.3em', color: 'var(--accent)', marginBottom: 14 }}
-        >
-          // PERSONAL KNOWLEDGE WORKSPACE
-        </div>
-
-        <div
           style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(36px,6vw,52px)', fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--text)', lineHeight: 1.05, marginBottom: 40 }}
         >
           Notespace
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full max-w-xl">
-          <button
-            onClick={() => navigate('/simple')}
-            className="text-left group flex flex-col justify-start"
-            style={{
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 18,
-              background: 'var(--card-subtle)',
-              cursor: 'pointer',
-              transition: 'border-color 0.15s, background 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,108,255,.5)'; e.currentTarget.style.background = 'rgba(124,108,255,.06)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
-          >
-            <div className="flex justify-between items-start">
-              <span style={{ color: 'var(--accent)' }}><BoltIcon /></span>
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'var(--text-label)' }}>01</span>
-            </div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>Simple Mode</div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Quick notes. Fast jot-down &amp; store.</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--accent)', marginTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
-              ENTER <ArrowIcon />
-            </div>
-          </button>
-
-          <button
-            onClick={() => navigate('/sections')}
-            className="text-left flex flex-col justify-start"
-            style={{
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 18,
-              background: 'var(--card-subtle)',
-              cursor: 'pointer',
-              transition: 'border-color 0.15s, background 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(124,108,255,.5)'; e.currentTarget.style.background = 'rgba(124,108,255,.06)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
-          >
-            <div className="flex justify-between items-start">
-              <span style={{ color: 'var(--accent)' }}><LayersIcon /></span>
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'var(--text-label)' }}>02</span>
-            </div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>Section Mode</div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Nested pages, rich blocks, drawings.</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--accent)', marginTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
-              ENTER <ArrowIcon />
-            </div>
-          </button>
-
-          <button
-            onClick={() => navigate('/vault')}
-            className="text-left flex flex-col justify-start"
-            style={{
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 18,
-              background: 'var(--card-subtle)',
-              cursor: 'pointer',
-              transition: 'border-color 0.15s, background 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--vault-line)'; e.currentTarget.style.background = 'var(--vault-tint)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
-          >
-            <div className="flex justify-between items-start">
-              <span style={{ color: 'var(--vault)' }}><VaultIcon /></span>
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'var(--text-label)' }}>03</span>
-            </div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>Vault</div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Passwords and secrets, locked with your master password.</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--vault)', marginTop: 'auto', paddingTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
-              UNLOCK <ArrowIcon />
-            </div>
-          </button>
-
-          <button
-            onClick={() => navigate('/tasks')}
-            className="text-left flex flex-col justify-start"
-            style={{
-              border: '1px solid var(--border)',
-              borderRadius: 8,
-              padding: 18,
-              background: 'var(--card-subtle)',
-              cursor: 'pointer',
-              transition: 'border-color 0.15s, background 0.15s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--success-border)'; e.currentTarget.style.background = 'var(--success-bg)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
-          >
-            <div className="flex justify-between items-start">
-              <span style={{ color: 'var(--success)' }}><TaskIcon /></span>
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'var(--text-label)' }}>04</span>
-            </div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>To-Do</div>
-            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Tasks and routines, with a reminder on time.</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--success)', marginTop: 'auto', paddingTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
-              ENTER <ArrowIcon />
-            </div>
-          </button>
+        <div className="flex flex-col gap-3 w-full max-w-xl">
+          <Card to="/notes" icon={<NoteIcon />} name="Notes" text="Quick notes, and sections with pages and drawings." />
+          <Card to="/vault" icon={<VaultIcon />} name="Vault" text="Passwords and secrets, locked with your master password." action="UNLOCK" />
+          <Card to="/tasks" icon={<TaskIcon />} name="To-Do" text="Tasks and routines, with a reminder on time." />
         </div>
       </div>
 

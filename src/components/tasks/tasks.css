@@ -23,14 +23,14 @@
 .t-row { display: grid; grid-template-columns: 44px 84px minmax(0, 1fr) 40px; align-items: start; border-bottom: 1px solid var(--border-faint); }
 .t-tick { display: grid; place-items: center; height: 52px; cursor: pointer; }
 .t-tick input { appearance: none; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--text-dim); border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
-.t-tick input:checked { border-color: var(--success); background: var(--success); }
-.t-tick input:checked::after { content: ''; width: 5px; height: 10px; margin-top: -3px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.t-tick input:checked { border-color: var(--accent); background: var(--accent); }
+.t-tick input:checked::after { content: ''; width: 5px; height: 10px; margin-top: -3px; border: solid var(--accent-fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .t-time { padding: 16px 0 14px; font: 500 14px/1.4 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .t-time s { display: block; color: var(--text-dim); font-size: 12px; font-weight: 400; }
 .overdue .t-time { color: var(--error); }
 .t-open { min-width: 0; min-height: 52px; padding: 14px 8px 14px 0; border: none; background: none; text-align: left; font-family: inherit; cursor: pointer; }
 .t-name { display: block; font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
-.t-important { display: inline-block; margin-right: 2px; padding: 0 6px; border-radius: 4px; background: var(--warning); color: var(--bg); font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
+.t-important { display: inline-block; margin-right: 2px; padding: 0 6px; border-radius: 4px; background: var(--accent); color: var(--accent-fg); font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
 .t-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--text-muted); overflow-wrap: anywhere; white-space: pre-line; }
 .t-done .t-name { color: var(--text-muted); text-decoration: line-through; }
 .t-done .t-time { color: var(--text-dim); }
@@ -58,7 +58,7 @@
 .t-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; color: var(--text-mid); cursor: pointer; }
 [data-theme="dark"] .t-check input { color-scheme: dark; }
 .t-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.t-preview { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--success-bg); color: var(--text-mid); font-size: 14px; line-height: 1.5; }
+.t-preview { margin: 0; padding: 12px 14px; border-radius: 8px; background: rgba(124,108,255,.10); color: var(--text-mid); font-size: 14px; line-height: 1.5; }
 .t-error { margin: 0; color: var(--error); font-size: 14px; line-height: 1.45; }
 .t-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 .t-quick { display: flex; flex-wrap: wrap; gap: 8px; }

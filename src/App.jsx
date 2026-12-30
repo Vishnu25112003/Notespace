@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import LockGate from './components/common/LockGate.jsx';
 import SignIn from './pages/SignIn.jsx';
-import HomeScreen from './pages/HomeScreen.jsx';
+import HomeScreen, { NotesScreen } from './pages/HomeScreen.jsx';
 import SimpleList from './pages/SimpleList.jsx';
 import SimpleEditor from './pages/SimpleEditor.jsx';
 import SectionList from './pages/SectionList.jsx';
@@ -32,6 +32,7 @@ function Screens() {
     <OfflineBar />
     <Routes>
       <Route path="/" element={<HomeScreen />} />
+      <Route path="/notes" element={<NotesScreen />} />
       <Route path="/simple" element={<SimpleList />} />
       <Route path="/simple/:id" element={<OnePerPath><SimpleEditor /></OnePerPath>} />
       <Route path="/sections" element={<SectionList />} />

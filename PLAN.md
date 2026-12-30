@@ -141,7 +141,7 @@ Known: leaving the app locks the Vault, and an item that is being typed and not 
 
 ## 6b. To-Do (decided 30 December 2026)
 
-A fourth place beside Simple Mode, Section Mode and Vault. Only notifications of this app: no SMS, WhatsApp or server.
+The home screen has Notes (Simple Mode and Section Mode inside), Vault and To-Do, one below the other. Only notifications of this app: no SMS, WhatsApp or server.
 
 | Topic | Decision |
 |---|---|
@@ -160,7 +160,7 @@ Steps:
 - [x] Dates and repeats (`src/lib/tasks.js`), with tests
 - [x] Storage and Google Drive sync, also for a phone that already has the older version
 - [x] Screens: list, new and edit, change time
-- [~] Android: alarms, sound, buttons, after a restart (`Reminders.java`). Installed on the phone on 30 December and starts; no reminder checked there yet
+- [x] Android: alarms, sound, buttons, after a restart (`Reminders.java`). Owner: reminders work on the phone (30 December)
 - [x] Tests on the PC, test app builds
 - [ ] Every case below on the phone
 
@@ -202,4 +202,5 @@ Windows version, sharing, AI solve.
 ```
 npm test              builds the pages and runs every test in a browser on the PC
 sh build-apk.sh       builds the Android test app: output/Notespace.apk
+sh update-apk.sh      the same, but only if something changed since the last APK; runs by itself after every commit
 ```

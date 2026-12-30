@@ -103,10 +103,10 @@ export default function SectionList() {
       <div className="sectionlist-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-faint)', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, overflow: 'hidden' }}>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/notes')}
             style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: '0.08em', color: 'var(--text-dim)', background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
           >
-            <BackArrow /> HOME
+            <BackArrow /> NOTES
           </button>
           <span style={{ width: 1, height: 18, background: 'var(--divider)', flexShrink: 0 }} />
           <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 20, fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Sections</span>

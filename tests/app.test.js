@@ -216,3 +216,20 @@ test('adding to a reopened note that starts with a picture keeps that picture', 
   await until(async () => await page.locator('.image-block-wrapper').count() === 3, 'The tapped picture was replaced');
   await until(async () => JSON.stringify((await stored('notes'))[0].content).match(/image:/g).length === 3, 'Not all pictures were stored');
 });
+
+test('home shows Notes, Vault and To-Do; both kinds of notes are inside Notes', async () => {
+  await page.goto(home);
+  const top = name => page.getByRole('button', { name }).boundingBox();
+  const cards = [await top(/^Notes/), await top(/^Vault/), await top(/^To-Do/)];
+  assert.ok(cards[0].y < cards[1].y && cards[1].y < cards[2].y && cards.every(c => c.x === cards[0].x), 'Not one below the other');
+  for (const [mode, title] of [[/^Simple Mode/, 'NEW NOTE'], [/^Section Mode/, 'NEW SECTION']]) {
+    await page.goto(home);
+    await page.getByRole('button', { name: /^Notes/ }).click();
+    await page.getByRole('button', { name: mode }).click();
+    await button(title).first().waitFor();
+    await button('NOTES').click();
+    await page.getByRole('heading', { name: 'Notes', exact: true }).waitFor();
+  }
+  await button('HOME').click();
+  await page.getByRole('button', { name: /^Vault/ }).waitFor();
+});
