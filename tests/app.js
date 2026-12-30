@@ -55,6 +55,20 @@ export async function phone({ online = false } = {}) {
       copy: async ({ text }) => { window.testCopied = text; },
       clearCopy: async () => { window.testCopied = ''; },
     };
+    // The phone's part of the reminders. `test_answers`: what was tapped in notifications.
+    const heard = {};
+    const answered = () => JSON.parse(localStorage.getItem('test_answers') || '[]');
+    window.testReminders = {
+      answers: async () => ({ answers: answered() }),
+      set: async list => { window.testList = list.tasks; localStorage.setItem('test_answers', JSON.stringify(answered().slice(list.answered))); },
+      clear: async () => { window.testList = null; localStorage.removeItem('test_answers'); },
+      opened: async () => { const o = window.testOpened || {}; window.testOpened = null; return o; },
+      status: async () => ({ notifications: true, exact: true, ...window.testStatus }),
+      allowNotifications: async () => { window.testStatus = {}; },
+      allowExact: async () => { window.testStatus = {}; },
+      addListener: async (name, fn) => { heard[name] = fn; return { remove() {} }; },
+      tell: name => heard[name](),
+    };
     const { fetch } = window;
     window.fetch = (url, options) => fetch(String(url).replace('https://www.googleapis.com', `${location.origin}/google`), options);
   }, online);

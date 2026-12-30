@@ -33,6 +33,12 @@ const VaultIcon = () => (
   </svg>
 );
 
+const TaskIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/><path d="M12 7.5V12l3 2"/><path d="m15.5 5.5 2 2 4-4"/>
+  </svg>
+);
+
 const ArrowIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -138,7 +144,7 @@ export default function HomeScreen() {
 
           <button
             onClick={() => navigate('/vault')}
-            className="col-span-2 text-left flex flex-col justify-start"
+            className="text-left flex flex-col justify-start"
             style={{
               border: '1px solid var(--border)',
               borderRadius: 8,
@@ -156,8 +162,33 @@ export default function HomeScreen() {
             </div>
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>Vault</div>
             <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Passwords and secrets, locked with your master password.</div>
-            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--vault)', marginTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--vault)', marginTop: 'auto', paddingTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
               UNLOCK <ArrowIcon />
+            </div>
+          </button>
+
+          <button
+            onClick={() => navigate('/tasks')}
+            className="text-left flex flex-col justify-start"
+            style={{
+              border: '1px solid var(--border)',
+              borderRadius: 8,
+              padding: 18,
+              background: 'var(--card-subtle)',
+              cursor: 'pointer',
+              transition: 'border-color 0.15s, background 0.15s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--success-border)'; e.currentTarget.style.background = 'var(--success-bg)'; }}
+            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--card-subtle)'; }}
+          >
+            <div className="flex justify-between items-start">
+              <span style={{ color: 'var(--success)' }}><TaskIcon /></span>
+              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'var(--text-label)' }}>04</span>
+            </div>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 17, fontWeight: 600, color: 'var(--text-2)', marginTop: 18 }}>To-Do</div>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 12.5, color: 'var(--text-dim)', marginTop: 5, lineHeight: 1.45 }}>Tasks and routines, with a reminder on time.</div>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, letterSpacing: '0.1em', color: 'var(--success)', marginTop: 'auto', paddingTop: 20, display: 'flex', alignItems: 'center', gap: 6 }}>
+              ENTER <ArrowIcon />
             </div>
           </button>
         </div>

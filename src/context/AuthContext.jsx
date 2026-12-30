@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import { drive, signIn as askGoogle } from '../google.js';
 import { eraseNotes, openNotes } from '../data.js';
+import { forgetReminders } from '../reminders.js';
 import { lockSignedIn } from '../lib/lock.js';
 import { forgetFingerprint } from '../vault/lib/device.js';
 
@@ -29,6 +30,7 @@ export function AuthProvider({ children }) {
   async function signOut() {
     await forgetFingerprint().catch(() => {}); // what it opens is erased next
     await eraseNotes(account);
+    await forgetReminders(); // last, so nothing can set them again
     localStorage.removeItem(ACCOUNT);
     setAccount(null);
   }

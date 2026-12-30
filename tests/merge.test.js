@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { combine } from '../src/lib/combine.js';
 import { mergeParts, wordChanges, withPreviews } from '../src/lib/merge.js';
 
 const p = t => ({ type: 'paragraph', content: [{ type: 'text', text: t }] });
@@ -38,4 +39,12 @@ test('a new preview of a drawing is not a change of the note', () => {
   const d = url => ({ type: 'drawingBlock', attrs: { drawingId: '1', exportUrl: url } });
   assert.ok(mergeParts([d('a')], [d('b')], [d('c')])[0].same);
   assert.equal(withPreviews({ type: 'doc', content: [p('x'), d('old')] }, { type: 'doc', content: [d('new')] }).content[1].attrs.exportUrl, 'new');
+});
+test('ticks of a task made on two phones are both kept, whichever phone is asked', () => {
+  const base = { name: 'Walk', updatedAt: '1' };
+  const [a, b] = [{ ...base, 'day:2026-12-30': { done: true }, updatedAt: '2' }, { ...base, 'day:2026-12-31': { done: true }, updatedAt: '3' }];
+  for (const from of [base, undefined]) for (const [mine, online] of [[a, b], [b, a]]) {
+    const { doc, clash } = combine(from, mine, online);
+    assert.ok(!clash && doc['day:2026-12-30'].done && doc['day:2026-12-31'].done);
+  }
 });

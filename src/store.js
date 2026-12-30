@@ -13,7 +13,7 @@ import { flattenTipTap } from './lib/flattenTipTap.js';
 import { combine, equal } from './lib/combine.js';
 
 const NOTES = ['notes', 'sections', 'pages', 'drawings'];
-const DOCS = [...NOTES, 'vault', 'vaultkeys'];
+const DOCS = [...NOTES, 'vault', 'vaultkeys', 'tasks'];
 const NEW = { notes: { title: 'Untitled', content: {} }, sections: { title: 'Untitled Section' }, pages: { title: 'Untitled Page', content: {}, parentId: null, order: 0 }, drawings: { pageId: null, sceneData: {}, exportUrl: null } };
 
 const nameOf = account => `notespace:${account}`;
@@ -28,7 +28,7 @@ let opening = null;
 export function openStore(account) {
   if (opening) return;
   opening = new Promise((resolve, reject) => {
-    const req = indexedDB.open(nameOf(account), 3);
+    const req = indexedDB.open(nameOf(account), 4);
     req.onupgradeneeded = ({ oldVersion }) => {
       const db = req.result;
       if (!oldVersion) {
@@ -50,8 +50,11 @@ export function openStore(account) {
           }
         }
       }
-      db.createObjectStore('vault', { keyPath: '_id' });
-      db.createObjectStore('vaultkeys', { keyPath: '_id' });
+      if (oldVersion < 3) {
+        db.createObjectStore('vault', { keyPath: '_id' });
+        db.createObjectStore('vaultkeys', { keyPath: '_id' });
+      }
+      db.createObjectStore('tasks', { keyPath: '_id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -281,7 +284,7 @@ export const receive = (kind, id, rev, file, listed) => tx([kind, 'sync'], 'read
     // Deleted here, changed there: the change is kept
     await take();
     if (!follows) await put({ ...clean(id, kind, rev, all, rec.n + 1), base: online, baseRev: rev, dirty: 1 });
-    return { changed: true, kept: kind.startsWith('vault') ? 'A Vault item' : `“${online.title || 'Untitled'}”` };
+    return { changed: true, kept: kind.startsWith('vault') ? 'A Vault item' : `“${online.title || online.name || 'Untitled'}”` };
   }
   if (!online) { await send(started); return {}; } // deleted there, changed here
 

@@ -12,7 +12,7 @@ const EVERY = 30_000; // how often to look for changes made elsewhere while the 
 const PAUSE = 4000; // after the last change made here, so typing is not sent letter by letter
 const RETRY = [5000, 15_000, 30_000, 60_000];
 const AT_ONCE = 6;
-const VERSION = /^(notes|sections|pages|drawings|vault|vaultkeys)\.([0-9a-f]+)\.([0-9a-f]+)$/;
+const VERSION = /^(notes|sections|pages|drawings|vault|vaultkeys|tasks)\.([0-9a-f]+)\.([0-9a-f]+)$/;
 
 let account = null;
 let checked = false; // Google confirmed that its sign-in belongs to `account`

@@ -139,6 +139,46 @@ Known: leaving the app locks the Vault, and an item that is being typed and not 
 | Master password forgotten | Recovery key sets a new one |
 | Both lost | Clear warning at set-up that nobody can recover it |
 
+## 6b. To-Do (decided 30 December 2026)
+
+A fourth place beside Simple Mode, Section Mode and Vault. Only notifications of this app: no SMS, WhatsApp or server.
+
+| Topic | Decision |
+|---|---|
+| Task | Name, date, time, details, important or not. Any date up to the year 2100 |
+| Repeat | Every day · chosen weekdays · every month or year on a date (4 January) or a weekday (first or last Monday of January). The 31st becomes the last day of a shorter month |
+| Reminders | At the time, and before it: 5 minutes unless changed (10, 15, 30, 60 or none) |
+| In the notification | Done, +10 min, Change time. The first two work without opening the app |
+| Postpone | One time only, or every time for a repeating task. The old time stays visible, struck through |
+| List | Overdue, today, tomorrow, within a week, a month, a year, later, done |
+| Missed repeats | Only the last missed one shows as overdue, and it goes when the next one is due |
+| Clock | Tasks keep the time on the wall: 7:00 stays 7:00 in another time zone |
+| Two phones | Each day's tick is stored on its own, so both count. Otherwise the last change of a field wins |
+
+Steps:
+
+- [x] Dates and repeats (`src/lib/tasks.js`), with tests
+- [x] Storage and Google Drive sync, also for a phone that already has the older version
+- [x] Screens: list, new and edit, change time
+- [~] Android: alarms, sound, buttons, after a restart (`Reminders.java`). Installed on the phone on 30 December and starts; no reminder checked there yet
+- [x] Tests on the PC, test app builds
+- [ ] Every case below on the phone
+
+| Case | Must happen |
+|---|---|
+| App closed, or phone restarted and unlocked once | Notifies |
+| Phone was off at the time | Notifies when it is on again, with the time it was |
+| 3:30 PM postponed to 6:00 PM | Nothing more at 3:30; notifies at 5:55 and 6:00 |
+| Done or +10 min tapped with the app closed | Counts, and shows in the app when it is opened |
+| Notifications not allowed | The To-Do screen says so, with a button to allow them |
+| Exact alarms not allowed | Still notifies, maybe late; the screen says so |
+| Silent mode or Do Not Disturb | The phone decides about the sound |
+| Signed out | No more reminders on this phone |
+| Same account on two phones | Both notify |
+
+Known: a tick made in a notification goes to Google Drive when the app is next opened. A phone not opened for a year is
+asked to open Notespace, because reminders are prepared one year ahead (rarer tasks: their next time, however far).
+
 ## 7. Release
 
 - [ ] Every table above run again on the phone

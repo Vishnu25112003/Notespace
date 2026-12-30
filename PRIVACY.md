@@ -6,10 +6,10 @@ Notespace has no server of its own. The developer does not receive your notes, p
 
 ## Where your data is
 
-- **On your phone:** notes, drawings, pictures and the locked Vault.
+- **On your phone:** notes, tasks, drawings, pictures and the locked Vault.
 - **In your own Google Drive:** a copy, in a private folder that only Notespace can open. It uses your own Google storage.
 
-Normal notes are not locked with a password of their own: Google stores them like other files in your Drive.
+Normal notes and tasks are not locked with a password of their own: Google stores them like other files in your Drive.
 Vault items are locked on your phone before they are sent. Google and the developer cannot read them.
 
 ## What Notespace uses
@@ -19,6 +19,7 @@ Vault items are locked on your phone before they are sent. Google and the develo
 | Your Google email address | To know whose notes are on this phone. It stays on the phone |
 | Google Drive, Notespace's own folder only | To keep your copy. Notespace cannot see your other Drive files |
 | Fingerprint or phone PIN | Your phone checks it. Notespace never receives it |
+| Notifications, alarms, and starting with the phone | To remind you of your tasks. Your phone does this itself, nothing is sent. A task's name can show on the lock screen |
 | Camera or photos you choose | To put a picture in a note |
 
 There are no ads and no tracking.

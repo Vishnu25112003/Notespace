@@ -10,9 +10,12 @@ import SimpleEditor from './pages/SimpleEditor.jsx';
 import SectionList from './pages/SectionList.jsx';
 import SectionWorkspace from './pages/SectionWorkspace.jsx';
 import PageEditor from './pages/PageEditor.jsx';
+import TaskList from './pages/TaskList.jsx';
+import TaskEditor from './pages/TaskEditor.jsx';
 import { ConflictList, ConflictView } from './pages/Conflicts.jsx';
 import { OfflineBar } from './components/common/SyncStatus.jsx';
 import Loader from './components/common/Loader.jsx';
+import { useReminders } from './reminders.js';
 
 const VaultApp = lazy(() => import('./vault/VaultApp.jsx'));
 
@@ -23,6 +26,7 @@ function OnePerPath({ children }) {
 
 function Screens() {
   const { account } = useAuth();
+  useReminders(account);
   if (!account) return <SignIn />;
   return (<>
     <OfflineBar />
@@ -34,6 +38,8 @@ function Screens() {
       <Route path="/sections/:sectionId" element={<SectionWorkspace />}>
         <Route path="pages/:pageId" element={<OnePerPath><PageEditor /></OnePerPath>} />
       </Route>
+      <Route path="/tasks" element={<TaskList />} />
+      <Route path="/tasks/:id" element={<OnePerPath><TaskEditor /></OnePerPath>} />
       <Route path="/vault/*" element={<Suspense fallback={<Loader fullScreen />}><VaultApp /></Suspense>} />
       <Route path="/conflicts" element={<ConflictList />} />
       <Route path="/conflicts/:id" element={<OnePerPath><ConflictView /></OnePerPath>} />

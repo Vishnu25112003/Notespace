@@ -8,6 +8,11 @@ Needs Android 8 or newer and a Google account.
 4. Set up the Vault only if you want to keep passwords. Write the recovery key on paper and keep it safe.
    If you lose both the master password and the recovery key, nobody can open the Vault.
 
+## Task reminders
+
+Open To-Do and allow notifications, and exact alarms if it asks. If reminders still come late, turn off battery saving for
+Notespace in the phone's settings (often needed on Xiaomi, Oppo, Vivo and Realme).
+
 ## Update
 
 Install the new file **over** the old app. Don't uninstall first: changes not yet sent to Google Drive would be lost.

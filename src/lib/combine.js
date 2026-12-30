@@ -17,6 +17,8 @@ export function combine(base, mine, online) {
     const [b, m, o] = [base?.[k], mine[k], online[k]];
     const known = !!base && k in base;
     if (same(m, o)) continue;
+    // Only one side has this field, like a task ticked on one phone. Fields are never taken away, so it was added.
+    if (m === undefined || o === undefined) { doc[k] = m ?? o; continue; }
     // The Vault's locked keys: the one made last counts, also when its base is not known
     if (m?.at && o?.at) doc[k] = (m.at === o.at ? JSON.stringify(m) > JSON.stringify(o) : m.at > o.at) ? m : o;
     else if (sameText(m, o)) doc[k] = known && same(m, b) ? o : known && same(o, b) ? m : newest ? m : o;

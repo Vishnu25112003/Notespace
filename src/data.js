@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import * as store from './store.js';
 import { announce, changedHere, startSync, stopSync } from './sync.js';
 import { shrinkPhoto } from './lib/files.js';
+import { refreshReminders } from './reminders.js';
 
 export { clearNotice, signInAgain, sync, syncFresh, useSyncState } from './sync.js';
 
@@ -40,6 +41,14 @@ export const getDrawing = id => store.get('drawings', id);
 export const createDrawing = data => changed(store.create('drawings', data));
 export const updateDrawing = (id, data, from) => updated(id, data, store.update('drawings', id, data, from));
 export const deleteDrawing = id => changed(store.remove('drawings', id));
+
+// A task has a `name` instead of a title: changed on two phones, the last one counts and nobody has to choose
+const reminded = async result => { const done = await changed(result); refreshReminders(); return done; };
+export const getTasks = () => store.list('tasks');
+export const getTask = id => store.get('tasks', id);
+export const createTask = data => reminded(store.create('tasks', data));
+export const updateTask = (id, data, from) => reminded(store.update('tasks', id, data, from));
+export const deleteTask = id => reminded(store.remove('tasks', id));
 
 export const { conflicts } = store;
 export const resolveConflict = async (id, ...choice) => { await changed(store.resolve(id, ...choice)); announce([id]); };

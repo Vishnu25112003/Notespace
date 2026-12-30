@@ -19,6 +19,9 @@ export default function Modal({ title, icon, children, onClose }) {
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         style={{
           position: 'relative',
           width: '100%', maxWidth: 400,
@@ -36,6 +39,7 @@ export default function Modal({ title, icon, children, onClose }) {
           </span>
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{ color: 'var(--text-dim)', cursor: 'pointer', background: 'none', border: 'none', display: 'flex', alignItems: 'center' }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
