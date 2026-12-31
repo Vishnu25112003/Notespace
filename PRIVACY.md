@@ -1,6 +1,6 @@
 # Notespace privacy policy
 
-DRAFT. Before publishing: add the date and a contact address, and have the owner read it.
+Last changed: 31 December 2026
 
 Notespace has no server of its own. The developer does not receive your notes, passwords or account details.
 
@@ -46,4 +46,5 @@ Limited Use requirements.
 
 ## Contact
 
-TO ADD
+Ask a question or report a problem at https://github.com/Vishnu25112003/Notespace/issues. Everyone can read what is written
+there, so leave out private details.

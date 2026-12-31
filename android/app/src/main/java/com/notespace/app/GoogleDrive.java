@@ -37,7 +37,11 @@ public class GoogleDrive extends Plugin {
     @PluginMethod
     public void getToken(PluginCall call) {
         boolean ask = Boolean.TRUE.equals(call.getBoolean("ask", false));
-        AuthorizationRequest request = AuthorizationRequest.builder().setRequestedScopes(List.of(new Scope(SCOPE))).build();
+        AuthorizationRequest request = AuthorizationRequest.builder()
+            .setRequestedScopes(List.of(new Scope(SCOPE)))
+            // Google remembers the last account, also after a sign-out: without this nobody could choose another one
+            .setPrompt(ask ? AuthorizationRequest.Prompt.SELECT_ACCOUNT : AuthorizationRequest.Prompt.NOT_SET)
+            .build();
         Identity.getAuthorizationClient(getActivity())
             .authorize(request)
             .addOnSuccessListener(result -> {
