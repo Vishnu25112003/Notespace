@@ -69,6 +69,11 @@ export async function phone({ online = false } = {}) {
       addListener: async (name, fn) => { heard[name] = fn; return { remove() {} }; },
       tell: name => heard[name](),
     };
+    window.testUpdates = {
+      check: async () => { return { newer: Number(localStorage.getItem('test_update')) }; },
+      open: async () => { window.testUpdating = true; },
+      askNotifications: async () => {},
+    };
     const { fetch } = window;
     window.fetch = (url, options) => fetch(String(url).replace('https://www.googleapis.com', `${location.origin}/google`), options);
   }, online);

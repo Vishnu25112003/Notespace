@@ -1,6 +1,6 @@
 import Modal from './Modal.jsx';
 
-export default function ConfirmDialog({ title, message, onConfirm, onCancel, danger }) {
+export default function ConfirmDialog({ title, message, onConfirm, onCancel, danger, action = 'CONFIRM' }) {
   return (
     <Modal title={title} onClose={onCancel}>
       <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 14, color: 'var(--text-muted)', marginBottom: 20, lineHeight: 1.5 }}>{message}</p>
@@ -12,7 +12,7 @@ export default function ConfirmDialog({ title, message, onConfirm, onCancel, dan
         <button
           onClick={onConfirm}
           style={{ padding: '9px 16px', borderRadius: 7, border: 'none', background: danger ? 'var(--error)' : 'var(--accent)', color: danger ? '#fff' : 'var(--accent-fg)', cursor: 'pointer', fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: '0.06em', fontWeight: 600 }}
-        >CONFIRM</button>
+        >{action}</button>
       </div>
     </Modal>
   );

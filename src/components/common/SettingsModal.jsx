@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { configureLock, lockStatus } from '../../lib/lock.js';
+import { openUpdate } from '../../updates.js';
 import Modal from './Modal.jsx';
 
 const heading = { color: 'var(--text)', fontSize: 15, fontWeight: 600, margin: '0 0 6px' };
@@ -40,9 +41,16 @@ function LockSettings() {
   );
 }
 
-export default function SettingsModal({ onClose }) {
+export default function SettingsModal({ update, onClose }) {
   return (
     <Modal title="Settings" onClose={onClose}>
+      {update > 0 && (
+        <section style={{ marginBottom: 24 }}>
+          <h3 style={heading}>New update available</h3>
+          <p style={text}>Download the new Notespace from GitHub and install it. Your notes stay.</p>
+          <button style={{ ...button, border: '1px solid var(--accent)', background: 'var(--accent)', color: 'var(--accent-fg)', fontWeight: 600 }} onClick={openUpdate}>Update</button>
+        </section>
+      )}
       <LockSettings />
     </Modal>
   );

@@ -22,6 +22,9 @@ Vault items are locked on your phone before they are sent. Google and the develo
 | Notifications, alarms, and starting with the phone | To remind you of your tasks. Your phone does this itself, nothing is sent. A task's name can show on the lock screen |
 | Camera or photos you choose | To put a picture in a note |
 
+About once a day, and when you open it, Notespace asks GitHub (raw.githubusercontent.com) for the number of the newest
+version. Nothing about you or your notes is sent; like every website, GitHub sees the phone's internet address.
+
 There are no ads and no tracking.
 
 ## Password leak check

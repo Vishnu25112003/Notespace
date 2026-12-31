@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleDrive.class);
         registerPlugin(VaultDevice.class);
         registerPlugin(Reminders.class);
+        registerPlugin(Updates.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

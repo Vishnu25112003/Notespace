@@ -27,6 +27,26 @@ test('without an account only the sign-in shows', async () => {
   assert.equal(await button('NEW NOTE').count(), 0);
 });
 
+test('a new version is offered once in a popup, and after that in the settings', async () => {
+  const popup = page.getByRole('dialog', { name: 'New update available' });
+  const offered = async version => { await page.evaluate(v => localStorage.setItem('test_update', v), version); await page.reload(); await button('Settings').waitFor(); };
+  await button('Settings').click();
+  assert.equal(await page.getByText('New update available').count(), 0);
+  await offered(5);
+  await popup.waitFor();
+  await button('CANCEL').click();
+  await offered(5);
+  await page.waitForTimeout(300);
+  assert.equal(await popup.count(), 0);
+  await button('Settings').click();
+  await button('Update').click();
+  assert.equal(await page.evaluate(() => window.testUpdating), true);
+  await offered(6); // the next version asks again
+  await button('UPDATE').click();
+  assert.equal(await page.evaluate(() => window.testUpdating), true);
+  assert.equal(await popup.count(), 0);
+});
+
 test('a note survives leaving at once and a restart, and opening it keeps its date', async () => {
   await newNote('Shopping');
   await type('milk and bread');

@@ -15,6 +15,9 @@ Notespace in the phone's settings (often needed on Xiaomi, Oppo, Vivo and Realme
 
 ## Update
 
+When there is a new version, Notespace shows "New update available", also in a notification if you allowed
+them. Tap Update, open the downloaded file and tap Install. After Cancel you find it in Settings.
+
 Install the new file **over** the old app. Don't uninstall first: changes not yet sent to Google Drive would be lost.
 
 ## New phone

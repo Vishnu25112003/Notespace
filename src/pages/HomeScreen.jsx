@@ -6,6 +6,9 @@ import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import { SyncLine } from '../components/common/SyncStatus.jsx';
 import { useSyncState } from '../data.js';
+import { openUpdate, useUpdate } from '../updates.js';
+
+const LATER = 'ns_update_later'; // the version whose popup was answered: from then on only Settings offers it
 
 const GRID_BG = {
   backgroundColor: 'var(--bg)',
@@ -109,6 +112,9 @@ export default function HomeScreen() {
   const { account, signOut } = useAuth();
   const [settings, setSettings] = useState(false);
   const { waiting } = useSyncState();
+  const update = useUpdate();
+  const [later, setLater] = useState(() => Number(localStorage.getItem(LATER)));
+  const answerUpdate = () => { localStorage.setItem(LATER, update); setLater(update); };
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   return (
@@ -162,7 +168,16 @@ export default function HomeScreen() {
           onCancel={() => setConfirmSignOut(false)}
         />
       )}
-      {settings && <SettingsModal onClose={() => setSettings(false)} />}
+      {update > 0 && update !== later && !settings && !confirmSignOut && (
+        <ConfirmDialog
+          title="New update available"
+          message="Download the new Notespace from GitHub and install it. Your notes stay. You can also do this later in Settings."
+          action="UPDATE"
+          onConfirm={() => { answerUpdate(); openUpdate(); }}
+          onCancel={answerUpdate}
+        />
+      )}
+      {settings && <SettingsModal update={update} onClose={() => setSettings(false)} />}
     </div>
   );
 }

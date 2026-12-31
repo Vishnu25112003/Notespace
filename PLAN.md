@@ -183,7 +183,7 @@ asked to open Notespace, because reminders are prepared one year ahead (rarer ta
 
 - [ ] Every table above run again on the phone
 - [ ] Update over an older version keeps notes and unsent changes
-- [ ] Google sign-in opened to everyone, not only test users
+- [x] Google sign-in opened to everyone, not only test users
 - [ ] Findings of the store guard reviewed with the owner
 - [ ] Privacy policy: draft in PRIVACY.md, needs a contact address
 - [ ] Signed release app (the store guard stops the build until the owner decides); install guide is in INSTALL.md

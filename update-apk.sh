@@ -21,4 +21,4 @@ else
   fi
   echo "New APK: $apk"
 fi
-git add "$apk"
+git add "$apk" version.json
